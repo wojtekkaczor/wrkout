@@ -14,7 +14,14 @@ import {
   type WorkoutLog,
   type WorkoutTemplate,
 } from '@/domain'
-import { blockEndDay, blockWeek, nextBlock, prescribeSession, startOfWeek } from '@/engine'
+import {
+  addDays,
+  blockEndDay,
+  blockWeek,
+  nextBlock,
+  prescribeSession,
+  startOfWeek,
+} from '@/engine'
 import { repos } from './repos'
 import { loadSettings, updateSettings } from './settings'
 
@@ -36,11 +43,14 @@ export type PlanOptions = {
   /** The sessions of the week: which of "Moje treningi", on which day. */
   sessions: Block['sessions']
   workWeeks: number
+  /** A new block starts next week instead of in the week of `day`. */
+  startNextWeek?: boolean
 }
 
 /**
- * Switches programming on, starting a block in the week of `day`. When a
- * block is already running, its sessions and length are updated instead.
+ * Switches programming on, starting a block in the week of `day` or the one
+ * after it. When a block is already running, its sessions and length are
+ * updated instead.
  */
 export async function savePlan(options: PlanOptions, day: Day): Promise<void> {
   if (options.sessions.length === 0) {
@@ -58,7 +68,8 @@ export async function savePlan(options: PlanOptions, day: Day): Promise<void> {
     return
   }
   const blocks = await repos.blocks.list()
-  const startDate = startOfWeek(day, settings.weekStart)
+  const thisWeek = startOfWeek(day, settings.weekStart)
+  const startDate = options.startNextWeek ? addDays(thisWeek, 7) : thisWeek
   const id = blockId(startDate)
   const index =
     blocks.find((block) => block.id === id)?.data.index ??

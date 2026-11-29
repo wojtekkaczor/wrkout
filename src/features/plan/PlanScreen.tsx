@@ -2,7 +2,16 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { STARTER_SETS } from '@/catalog'
 import { addStarterSet, useWorkoutTemplates } from '@/data'
-import { Button, Card, EXERCISES_FORMS, SETS_FORMS, Screen, Sheet, plural } from '@/ui'
+import {
+  Button,
+  Card,
+  EXERCISES_FORMS,
+  SETS_FORMS,
+  Screen,
+  Sheet,
+  formatDay,
+  plural,
+} from '@/ui'
 import { blockWeekLabel } from './labels'
 import { usePlan } from './usePlan'
 import { WeekCard } from './WeekCard'
@@ -44,7 +53,7 @@ export function PlanScreen() {
         block
           ? plan.week
             ? blockWeekLabel(block, plan.week)
-            : `Blok ${block.index}`
+            : `Blok ${block.index} · start ${formatDay(block.startDate)}`
           : 'Sesje, z których wybierasz trening do wpisania'
       }
     >

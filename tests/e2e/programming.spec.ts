@@ -11,12 +11,13 @@ const tabs = (page: Page) => page.getByRole('navigation', { name: 'Główna nawi
 const card = (page: Page, title: string) =>
   page.locator('section').filter({ has: page.getByRole('heading', { name: title }) })
 
-/** Imports the fixture and switches programming on with the defaults. */
+/** Imports the fixture and switches programming on, starting in the current week. */
 async function enableProgramming(page: Page) {
   await importBackup(page)
   await tabs(page).getByRole('link', { name: 'Treningi' }).click()
   await page.getByRole('link', { name: 'Włącz programowanie' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Włącz programowanie' })).toBeVisible()
+  await page.getByRole('radio', { name: 'Ten tydzień' }).click()
   await page.getByRole('button', { name: 'Zaczynamy' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Dziś' })).toBeVisible()
 }
@@ -129,6 +130,28 @@ test('logs an overdue session with the date it was planned for', async ({ page }
   await finishAsPlanned(page)
   await page.goto('/plan')
   await expect(page.getByRole('button', { name: /✓ Trening A/ })).toContainText('wykonany')
+})
+
+test('starts next week when this week’s training days have passed', async ({ page }) => {
+  // Sunday: the only session of the week falls on Monday.
+  await page.clock.setFixedTime(day(6))
+  await importBackup(page)
+  await page.goto('/plan/programowanie')
+  await expect(page.getByRole('radio', { name: 'Następny tydzień' })).toBeChecked()
+  await expect(card(page, 'Początek')).toContainText('poniedziałek, 21 września 2026')
+  await page.getByRole('button', { name: 'Zaczynamy' }).click()
+
+  // Until the block starts, Today works as the journal.
+  await expect(card(page, 'Plan rusza wkrótce')).toContainText('21 września')
+  await expect(card(page, 'Wpisz trening').getByRole('button', { name: /Trening A/ })).toBeVisible()
+  await tabs(page).getByRole('link', { name: 'Plan' }).click()
+  await expect(page.getByText('Blok 1 · start 21 wrz')).toBeVisible()
+  await expect(page.getByText('Tydzień 1 z 5', { exact: true })).toBeVisible()
+
+  await page.clock.setFixedTime(day(7))
+  await page.goto('/')
+  await expect(page.getByText('Blok 1 · tydzień 1 z 5')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Zacznij' })).toBeVisible()
 })
 
 test('goes back to the journal when programming is switched off', async ({ page }) => {

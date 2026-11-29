@@ -90,6 +90,19 @@ describe('switching programming on and off', () => {
     expect((await loadSettings()).blockWorkWeeks).toBe(5)
   })
 
+  it('can start the block next week; until then workouts are journal entries', async () => {
+    await repos.workoutLogs.put('old', journalWorkout('2026-01-02', [8, 8, 7]))
+    await savePlan({ ...plan, startNextWeek: true }, '2026-01-10')
+    expect((await activeBlock())?.data).toMatchObject({ index: 1, startDate: '2026-01-12' })
+    await rollBlock('2026-01-10')
+    expect((await activeBlock())?.id).toBe('block:2026-01-12')
+    const before = (
+      await repos.workoutLogs.get(await startWorkout({ templateId: 'upper', date: '2026-01-10' }))
+    )?.data
+    expect(before?.plannedSessionId).toBeUndefined()
+    expect(before?.exercises[0]?.sets.map((set) => set.reps)).toEqual([8, 8, 7])
+  })
+
   it('updates the running block instead of starting another', async () => {
     await savePlan(plan, MONDAY)
     await savePlan({ ...plan, sessions: [{ templateId: 'upper', day: 2 }], workWeeks: 3 }, '2026-01-20')

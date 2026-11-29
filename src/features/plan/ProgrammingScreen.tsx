@@ -3,19 +3,32 @@ import { Link, useNavigate } from 'react-router'
 import { STARTER_SETS } from '@/catalog'
 import { addStarterSet, disableProgramming, savePlan } from '@/data'
 import type { Block, Level, Weekday } from '@/domain'
-import { blockWeekByIndex, defaultSessionDays, startOfWeek } from '@/engine'
-import { Button, Card, ChoiceChips, Screen, Segmented } from '@/ui'
+import {
+  addDays,
+  blockWeekByIndex,
+  dateInWeek,
+  defaultSessionDays,
+  startOfWeek,
+} from '@/engine'
+import { Button, Card, ChoiceChips, Screen, Segmented, formatDayLong } from '@/ui'
 import { LEVEL_OPTIONS, WEEKDAY_LONG, WEEKDAY_SHORT, weekdaysFrom } from './labels'
 import { PrescriptionList } from './PrescriptionList'
 import { usePlan, type Plan } from './usePlan'
 
 const WORK_WEEKS = [3, 4, 5, 6].map((value) => ({ value, label: String(value) }))
 
+const START_OPTIONS: { value: 'this' | 'next'; label: string }[] = [
+  { value: 'this', label: 'Ten tydzień' },
+  { value: 'next', label: 'Następny tydzień' },
+]
+
 type Draft = {
   level: Level
   workWeeks: number
   /** Chosen day per workout; a workout without one is not part of the week. */
   days: Map<string, Weekday>
+  /** When a new block starts; decided from the chosen days until the user picks. */
+  start?: 'this' | 'next'
 }
 
 function initialDraft(plan: Plan): Draft {
@@ -63,11 +76,18 @@ function ProgrammingForm({ plan }: { plan: Plan }) {
     return day === undefined ? [] : [{ templateId: template.id, day }]
   })
 
+  // A new plan starts next week when none of its days is still ahead this week.
+  const thisWeek = startOfWeek(plan.day, plan.settings.weekStart)
+  const anyDayLeft = sessions.some((session) => dateInWeek(thisWeek, session.day) >= plan.day)
+  const start = draft.start ?? (anyDayLeft || sessions.length === 0 ? 'this' : 'next')
+  const startDate = start === 'next' ? addDays(thisWeek, 7) : thisWeek
   // The week shown in the preview: the running one, or the first of a new block.
   const previewWeek =
-    plan.week ??
+    (running ? plan.week : undefined) ??
     blockWeekByIndex(
-      { startDate: startOfWeek(plan.day, plan.settings.weekStart), workWeeks: draft.workWeeks },
+      running && plan.block
+        ? plan.block.data
+        : { startDate, workWeeks: draft.workWeeks },
       1,
     )
 
@@ -85,7 +105,15 @@ function ProgrammingForm({ plan }: { plan: Plan }) {
   const save = async () => {
     setBusy(true)
     try {
-      await savePlan({ level: draft.level, sessions, workWeeks: draft.workWeeks }, plan.day)
+      await savePlan(
+        {
+          level: draft.level,
+          sessions,
+          workWeeks: draft.workWeeks,
+          startNextWeek: start === 'next',
+        },
+        plan.day,
+      )
       navigate(running ? '/plan' : '/')
     } finally {
       setBusy(false)
@@ -228,6 +256,20 @@ function ProgrammingForm({ plan }: { plan: Plan }) {
           maleje, a po bloku wraca.
         </p>
       </Card>
+
+      {running ? null : (
+        <Card title="Początek">
+          <Segmented
+            label="Początek planu"
+            options={START_OPTIONS}
+            value={start}
+            onChange={(value) => change({ start: value })}
+          />
+          <p className="mt-2 text-[13px] text-muted">
+            Pierwszy tydzień bloku zaczyna się {formatDayLong(startDate)}.
+          </p>
+        </Card>
+      )}
 
       {ordered.length > 0 ? (
         <Card title={running ? 'Ten tydzień' : 'Twój pierwszy tydzień'}>

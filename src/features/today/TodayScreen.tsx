@@ -14,7 +14,16 @@ import { startOfWeek } from '@/engine'
 import { blockWeekLabel } from '@/features/plan/labels'
 import { usePlan } from '@/features/plan/usePlan'
 import { countDone } from '@/features/session/edit'
-import { Button, Card, Screen, formatDay, formatDistance, isStandalone, plural } from '@/ui'
+import {
+  Button,
+  Card,
+  Screen,
+  formatDay,
+  formatDayLong,
+  formatDistance,
+  isStandalone,
+  plural,
+} from '@/ui'
 import { PlannedToday } from './PlannedToday'
 
 const DATE_FORMAT = new Intl.DateTimeFormat('pl-PL', {
@@ -107,9 +116,12 @@ export function TodayScreen() {
     plan && planWeek ? plan.sessions(planWeek).map((session) => session.logId) : [],
   )
   const otherInProgress = inProgress.filter((log) => !plannedIds.has(log.id))
+  // A plan that starts next week leaves this one to the journal.
+  const programmed = block !== undefined && planWeek !== undefined
   const inPlan = new Set(block?.sessions.map((session) => session.templateId))
-  const outsidePlan = sortedTemplates.filter((template) => !inPlan.has(template.id))
-  const listed = block ? outsidePlan : sortedTemplates
+  const listed = programmed
+    ? sortedTemplates.filter((template) => !inPlan.has(template.id))
+    : sortedTemplates
 
   return (
     <Screen
@@ -124,6 +136,15 @@ export function TodayScreen() {
           week={planWeek}
           progress={new Map(inProgress.map((log) => [log.id, countDone(log.data)]))}
         />
+      ) : null}
+
+      {plan && block && !planWeek && plan.day < block.startDate ? (
+        <Card title="Plan rusza wkrótce">
+          <p className="text-muted">
+            Pierwszy tydzień bloku zaczyna się {formatDayLong(block.startDate)}. Do tego czasu
+            wpisujesz treningi jak w dzienniku.
+          </p>
+        </Card>
       ) : null}
 
       {otherInProgress.length > 0 ? (
@@ -149,8 +170,8 @@ export function TodayScreen() {
         </Card>
       ) : null}
 
-      <Card title={block ? 'Poza planem' : 'Wpisz trening'}>
-        {templates && !block && sortedTemplates.length === 0 ? (
+      <Card title={programmed ? 'Poza planem' : 'Wpisz trening'}>
+        {templates && !programmed && sortedTemplates.length === 0 ? (
           <p className="mb-3 text-muted">
             Nie masz jeszcze swoich treningów. Ułóż je w zakładce Treningi albo wczytaj kopię w
             Profilu.
