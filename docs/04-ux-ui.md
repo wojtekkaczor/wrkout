@@ -299,6 +299,16 @@ Do czasu włączenia programowania aplikacja działa jako dziennik. Różnice wz
 
 Przejście na programowanie (M2) nie zmienia sposobu wpisywania: te same ekrany dostają recepty i plan tygodnia.
 
+### 3.16 Programowanie siły (M2)
+
+- **Włączenie:** zakładka Treningi → „Włącz programowanie”. Jeden ekran: staż, treningi tygodnia (które z „Moich treningów” i w jaki dzień), długość bloku, podgląd pierwszego tygodnia z receptami, „Zaczynamy”. Bez własnych treningów ekran proponuje gotowe zestawy. Część biegowa kreatora (§3.14) dochodzi w M3.
+- **Ustawienia planu:** ten sam ekran po włączeniu. Zmiany dni, listy treningów i długości bloku obowiązują od razu. Tu też wyłącza się programowanie; aplikacja wraca wtedy do dziennika, a treningi i historia zostają.
+- **Dziś:** dzisiejsza sesja z przyciskiem „Zacznij”; sesja w toku jako „Kontynuuj”; zaległa jako karta z akcjami „Wpisz” (z datą planową), „Zrób dziś” i „Pomiń”; w dzień wolny najbliższa sesja z „Zrób dziś”. Pod spodem pasek tygodnia i sekcja „Poza planem” (inny trening, bieg).
+- **Plan:** zakładka Treningi zmienia nazwę na Plan. Na górze tydzień bloku dzień po dniu, ze strzałkami między tygodniami; niżej „Moje treningi”, czyli szkielet do edycji. Dotknięcie sesji otwiera panel z receptą i powodami oraz akcjami: Zacznij albo Zrób dziś, Wpisz z datą, Przenieś, Pomiń (z opcjonalnym powodem), Przywróć, Edytuj trening. Przenoszenie to wybór dnia w panelu, nie przeciąganie.
+- **Sesja:** przy ćwiczeniu z receptą jest „Dlaczego?”, które rozwija jedno zdanie wyjaśnienia. Przy pierwszym wykonaniu ćwiczenia, gdy pierwsza seria wyjdzie poza zakres, pojawia się „Na kolejne serie: X kg” z przyciskiem „Ustaw”. Nadpisanie recepty to zwykła zmiana wartości serii.
+- **Edycja treningu:** slot ma pole „Zapas” (docelowy RIR na koniec bloku). Stała liczba powtórzeń bez zapasu oznacza pracę stałą, o czym ekran informuje.
+- Pytanie o samopoczucie przed sesją (§3.2) dochodzi w M3.
+
 ## 4. Kluczowe przepływy
 
 | Przepływ | Kroki | Dotknięcia |

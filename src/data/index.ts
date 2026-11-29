@@ -8,10 +8,13 @@ export {
 export { db, tableFor, WrkoutDb, type LocalState, type StoredDoc, type SyncState } from './db'
 export { DocRepo, NewerSchemaError, type DocRepoOptions } from './docRepo'
 export {
+  useActiveBlock,
   useBodyMetrics,
   useExercisePrefs,
   useExercises,
   useLastExport,
+  usePlannedSessions,
+  useProfile,
   useRunLog,
   useRunLogs,
   useSettings,
@@ -37,6 +40,17 @@ export {
   today,
 } from './journal'
 export { getStorageStatus, requestPersistentStorage, type StorageStatus } from './persistence'
+export {
+  activeBlock,
+  disableProgramming,
+  loadProfile,
+  moveSession,
+  restoreSession,
+  rollBlock,
+  savePlan,
+  skipSession,
+  type PlanOptions,
+} from './plan'
 export { createRepos, repos, type Repos } from './repos'
 export { createSettingsRepo, loadSettings, updateSettings } from './settings'
 export {

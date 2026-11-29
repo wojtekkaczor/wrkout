@@ -11,7 +11,7 @@ import {
   useWorkoutLogs,
 } from '@/data'
 import { defaultSettings, type Exercise, type LoggedExercise, type WorkoutLog } from '@/domain'
-import { draftSets, exerciseHistory } from '@/engine'
+import { calibrationWeight, draftSets, exerciseHistory, incrementFor } from '@/engine'
 import { ExercisePicker } from '@/features/exercises/ExercisePicker'
 import { ExercisePrefsSheet } from '@/features/exercises/ExercisePrefsSheet'
 import { TIER_LABELS } from '@/features/exercises/labels'
@@ -39,9 +39,11 @@ import {
   replaceExercise,
   saveSet,
   setExerciseRir,
+  setRemainingWeight,
   toggleSet,
 } from './edit'
 import { FinishSheet } from './FinishSheet'
+import { reasonText } from './reasonText'
 import { SetSheet } from './SetSheet'
 
 const RIR_CHOICES = [0, 1, 2, 3, 4].map((value) => ({
@@ -73,6 +75,7 @@ export function SessionScreen() {
   const prefs = useExercisePrefs()
   const [panel, setPanel] = useState<Panel>()
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [explained, setExplained] = useState<number>()
 
   const exercises = useMemo(
     () => new Map<string, Exercise>((exerciseDocs ?? []).map((doc) => [doc.id, doc.data])),
@@ -103,6 +106,35 @@ export function SessionScreen() {
   const close = () => setPanel(undefined)
   const progress = countDone(log)
   const finished = log.status === 'done'
+  // A session of the plan carries the engine's prescription; the journal repeats last time.
+  const planned = log.exercises.some((exercise) => exercise.prescription !== undefined)
+
+  /** After the first set of a new exercise: the weight for the sets that remain. */
+  const calibration = (logged: LoggedExercise, exercise: Exercise | undefined) => {
+    const [first] = logged.sets
+    if (
+      logged.prescription?.reason.code !== 'CALIBRATE' ||
+      !logged.range ||
+      !first?.done ||
+      first.weightKg === undefined ||
+      first.reps === undefined
+    ) {
+      return undefined
+    }
+    const weightKg = calibrationWeight({
+      weightKg: first.weightKg,
+      reps: first.reps,
+      range: logged.range,
+      targetRir: logged.targetRir ?? 2,
+      rir: first.rir ?? logged.rir,
+      increment: incrementFor(logged.exerciseId, exercise, prefs ?? new Map(), settings.increments),
+    })
+    const open = logged.sets.filter((set) => !set.done)
+    if (weightKg === undefined || open.length === 0 || open.every((set) => set.weightKg === weightKg)) {
+      return undefined
+    }
+    return weightKg
+  }
 
   const newExercise = (exerciseId: string): LoggedExercise => {
     const exercise = exercises.get(exerciseId)
@@ -137,7 +169,7 @@ export function SessionScreen() {
     >
       {progress.done === 0 && progress.total > 0 ? (
         <Button variant="secondary" onClick={() => save(markAllDone(log))}>
-          Wszystko jak ostatnio
+          {planned ? 'Wszystko zgodnie z planem' : 'Wszystko jak ostatnio'}
         </Button>
       ) : null}
 
@@ -147,6 +179,9 @@ export function SessionScreen() {
         const timed = exercise?.measure === 'time'
         const last = exerciseHistory(earlier, logged.exerciseId).at(-1)
         const note = prefs?.get(logged.exerciseId)?.note
+        const reason = logged.prescription?.reason
+        const why = reason ? reasonText(reason, { timed }) : ''
+        const suggested = calibration(logged, exercise)
         const traits = [
           logged.tier ? TIER_LABELS[logged.tier] : undefined,
           logged.tempo ? `tempo ${logged.tempo}` : undefined,
@@ -170,6 +205,20 @@ export function SessionScreen() {
                     ? `Ostatnio (${formatDay(last.date)}): ${describeSets(last.sets)}`
                     : 'Pierwszy raz: wpisz ciężar i powtórzenia'}
                 </p>
+                {why ? (
+                  explained === exerciseIndex ? (
+                    <p className="text-[13px] [overflow-wrap:anywhere]">{why}</p>
+                  ) : (
+                    <button
+                      type="button"
+                      aria-label={`Dlaczego: ${name}`}
+                      onClick={() => setExplained(exerciseIndex)}
+                      className="-my-1 min-h-10 text-[13px] text-accent"
+                    >
+                      Dlaczego?
+                    </button>
+                  )
+                ) : null}
                 {note ? (
                   <p className="text-[13px] [overflow-wrap:anywhere]">Notatka: {note}</p>
                 ) : null}
@@ -238,6 +287,21 @@ export function SessionScreen() {
                 )
               })}
             </ol>
+
+            {suggested !== undefined ? (
+              <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-surface-2 px-3 py-2">
+                <p className="tabular text-[13px]">
+                  Na kolejne serie: {formatKg(suggested)}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => save(setRemainingWeight(log, exerciseIndex, suggested))}
+                  className="min-h-10 shrink-0 px-2 text-base font-semibold text-accent"
+                >
+                  Ustaw
+                </button>
+              </div>
+            ) : null}
 
             <div className="mt-2 flex gap-2">
               <button

@@ -27,10 +27,9 @@ type Doc<T> = {
 
 ```mermaid
 erDiagram
-    PROFILE ||--o{ PLAN : "ma"
-    PLAN ||--o{ BLOCK : "zawiera"
-    BLOCK ||--o{ WEEK : "zawiera"
-    WEEK ||--o{ PLANNED_SESSION : "zawiera"
+    PROFILE ||--o{ BLOCK : "ma"
+    BLOCK }o--o{ WORKOUT_TEMPLATE : "szkielet tygodnia"
+    BLOCK ||--o{ PLANNED_SESSION : "decyzje o sesjach"
     PLANNED_SESSION ||--o| WORKOUT_LOG : "wykonana jako"
     PLANNED_SESSION ||--o| RUN_LOG : "wykonana jako"
     EXTERNAL_ACTIVITY ||--o| RUN_LOG : "źródło"
@@ -50,10 +49,8 @@ erDiagram
 | `exercise` | własne ćwiczenia | UUID | użytkownik |
 | `exercisePrefs` | 0–1 na ćwiczenie | `pref:<exerciseId>` | użytkownik |
 | `workoutTemplate` | „Moje treningi”: 1 na sesję | UUID lub `tpl:<nazwa>` (import) | użytkownik / import |
-| `plan` | 1 aktywny + archiwalne (od M2) | UUID | silnik |
-| `block` | kilka na plan | UUID | silnik / propozycja |
-| `week` | 1 na tydzień kalendarzowy | `week:<poniedziałek>` | silnik |
-| `plannedSession` | sesje tygodnia | `ps:<poniedziałek>:<templateId>` | silnik |
+| `block` | 1 aktywny + zakończone (od M2) | `block:<pierwszy dzień>` | silnik / propozycja |
+| `plannedSession` | 0–1 na sesję tygodnia: tylko pominięte i przeniesione | `ps:<pierwszy dzień tygodnia>:<templateId>` | użytkownik |
 | `planOverride` | zmiany na zakres dat | UUID | użytkownik / AI |
 | `workoutLog` | 1 na trening siłowy | UUID | użytkownik |
 | `runLog` | 1 na bieg | UUID lub `run:<provider>:<externalId>` | użytkownik / import |
@@ -97,6 +94,8 @@ type Source = 'engine' | 'user' | 'ai'
 ## 4. Dokumenty
 
 ### 4.1 Profil i ustawienia
+
+W M2 profil zawiera tylko `strengthLevel`. Pozostałe pola dochodzą razem z częścią biegową kreatora (M3).
 
 ```ts
 type Profile = {
@@ -181,36 +180,17 @@ type WorkoutTemplate = {
   archived?: boolean
 }
 
-/** Plan prowadzony przez silnik (od M2). W trybie dziennika aktywnego planu nie ma. */
-type Plan = { name: string; status: 'active' | 'archived'; startedAt: Day }
-
+/**
+ * Blok prowadzony przez silnik (od M2). Aktywny blok znaczy, że programowanie
+ * jest włączone; bez niego aplikacja działa jako dziennik.
+ */
 type Block = {
-  planId: string
   index: number                          // 1, 2, 3…
-  startDate: Day                         // poniedziałek pierwszego tygodnia
-  workWeeks: number
-  status: 'planned' | 'active' | 'done'
-  skeleton: SessionTemplate[]
-  runPlan: {
-    week1Km: number
-    growthPct: number                    // domyślnie 7
-    capKm: number
-    qualityRotation: RunType[]           // np. ['tempo','intervals','tempo','intervals']
-  }
+  startDate: Day                         // pierwszy dzień tygodnia 1
+  workWeeks: number                      // 3–6; po nich tydzień deloadu
+  status: 'active' | 'done'
+  sessions: { templateId: string; day: Weekday }[]   // szkielet tygodnia: „Moje treningi” i ich dni
   source: Source
-  endedEarly?: boolean
-}
-
-type SessionTemplate = StrengthTemplate | RunTemplate
-
-type StrengthTemplate = {
-  id: string
-  kind: 'strength'
-  name: string                           // 'Góra A'
-  focus: SessionFocus
-  day?: Weekday                          // preferowany dzień
-  dayPinned?: boolean                    // ustawiony przez użytkownika
-  slots: Slot[]
 }
 
 type Slot = {
@@ -226,9 +206,22 @@ type Slot = {
   edited?: boolean                       // parametry zmienione ręcznie
 }
 
+```
+
+Szkielet tygodnia to odwołania do dokumentów `workoutTemplate`, a nie ich kopia: trening edytowany w „Moich treningach” jest od razu treningiem z planu, a kolejny blok dziedziczy listę sesji. Osobnego dokumentu planu nie ma, bo plan jest jeden. Identyfikator bloku wynika z daty startu, żeby dwa urządzenia utworzyły ten sam dokument.
+
+Część biegowa (od M3) rozszerzy blok o plan kilometrażu i sesje biegowe:
+
+```ts
+type BlockRunPlan = {
+  week1Km: number
+  growthPct: number                      // domyślnie 7
+  capKm: number
+  qualityRotation: RunType[]             // np. ['tempo','intervals','tempo','intervals']
+}
+
 type RunTemplate = {
   id: string
-  kind: 'run'
   runKind: 'easy' | 'easy_strides' | 'quality' | 'long'
   day?: Weekday
   dayPinned?: boolean
@@ -239,32 +232,24 @@ type RunTemplate = {
 ### 4.4 Tydzień i zaplanowane sesje
 
 ```ts
-type Week = {
-  blockId: string
-  startDate: Day
-  weekIndex: number                      // 1…workWeeks, deload = workWeeks + 1
-  isDeload: boolean
-  repeated?: boolean                     // powtórzenie poprzedniego numeru tygodnia
-  plannedRunM: number
-  status: 'current' | 'closed'           // realizacja tygodnia jest wyliczana z sesji i logów
-  layoutIssues?: string[]                // nieuniknione naruszenia reguł układu
-}
-
+/**
+ * Decyzja użytkownika o jednej sesji w jednym tygodniu. Dokument istnieje
+ * tylko wtedy, gdy sesję pominięto albo przeniesiono na inny dzień.
+ */
 type PlannedSession = {
-  weekId: string
-  blockId: string
-  templateId?: string                    // brak dla sesji dodanej jednorazowo
-  kind: 'strength' | 'run'
-  date: Day
-  order: number                          // kolejność w dniu
-  status: 'planned' | 'in_progress' | 'done' | 'skipped'   // „skipped” można uzupełnić wpisem po fakcie
+  weekStart: Day
+  templateId: string
+  status: 'planned' | 'skipped'
+  date?: Day                             // przeniesiona na ten dzień (w tym samym tygodniu)
   skipReason?: string
-  movedByUser?: boolean
-  strength?: { name: string; focus: SessionFocus; slots: Slot[] }   // migawka; edytowalna „tylko ten tydzień”
-  run?: RunPrescription
-  logId?: string
 }
+```
 
+Tydzień nie jest dokumentem. Z bloku wylicza się numer tygodnia (`1…workWeeks`, deload = `workWeeks + 1`) i daty sesji, a status sesji z logów: sesja jest **wykonana**, gdy istnieje zakończony `workoutLog` z jej `plannedSessionId` albo z tym samym `templateId` i datą w tym tygodniu; **w trakcie**, gdy taki wpis jest niezakończony; **pominięta**, gdy użytkownik ją pominął albo tydzień minął; w pozostałych przypadkach **zaplanowana**. Wpis po fakcie zmienia więc status bez żadnej dodatkowej operacji.
+
+Recepta biegu (od M3):
+
+```ts
 type RunPrescription = {
   runType: RunType
   distanceM: number
@@ -508,9 +493,8 @@ Jedna tabela na typ dokumentu; dokument przechowywany w całości. Indeksy tylko
 | `singletons` (`profile`, `settings`) | `id` |
 | `exercises`, `exercisePrefs` | `id` |
 | `workoutTemplates` | `id` |
-| `plans`, `blocks` | `id`, `status` |
-| `weeks` | `id`, `startDate`, `status` |
-| `plannedSessions` | `id`, `weekId`, `date`, `status` |
+| `blocks` | `id` (bloków jest kilka; aktywny wybierany w pamięci) |
+| `plannedSessions` | `id` |
 | `workoutLogs` | `id`, `date` (historia ćwiczenia jest filtrowana w pamięci; przy setkach treningów to wystarcza) |
 | `runLogs` | `id`, `date` |
 | `externalActivities` | `id`, `status`, `startedAt` |

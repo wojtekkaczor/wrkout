@@ -1,16 +1,20 @@
 export {
+  LEVELS,
   MUSCLE_GROUPS,
   TIERS,
   daySchema,
+  levelSchema,
   muscleGroupSchema,
   rirSchema,
   rpeSchema,
   tempoSchema,
   tierSchema,
   type Day,
+  type Level,
   type MuscleGroup,
   type Tier,
 } from './common'
+export { BLOCK_SCHEMA_VERSION, blockId, blockSchema, type Block } from './block'
 export {
   BODY_METRIC_SCHEMA_VERSION,
   bodyMetricId,
@@ -26,6 +30,19 @@ export {
   type ExercisePrefs,
 } from './exercisePrefs'
 export { uuidv7 } from './ids'
+export {
+  PLANNED_SESSION_SCHEMA_VERSION,
+  plannedSessionId,
+  plannedSessionSchema,
+  type PlannedSession,
+} from './plannedSession'
+export {
+  PROFILE_ID,
+  PROFILE_SCHEMA_VERSION,
+  defaultProfile,
+  profileSchema,
+  type Profile,
+} from './profile'
 export {
   DOC_SCHEMAS,
   isSupportedDocType,

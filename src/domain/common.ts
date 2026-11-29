@@ -24,6 +24,11 @@ export const TIERS = ['main', 'supplementary', 'accessory'] as const
 export const tierSchema = z.enum(TIERS)
 export type Tier = z.infer<typeof tierSchema>
 
+/** Training experience; sets how close to failure the engine lets a block get. */
+export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const
+export const levelSchema = z.enum(LEVELS)
+export type Level = z.infer<typeof levelSchema>
+
 export const rirSchema = z.number().int().min(0).max(10)
 export const rpeSchema = z.number().min(1).max(10)
 

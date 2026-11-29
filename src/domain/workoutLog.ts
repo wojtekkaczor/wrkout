@@ -26,6 +26,20 @@ export const loggedExerciseSchema = z.object({
   /** Reps in reserve reported once for the exercise (usually the last set). */
   rir: rirSchema.optional(),
   tempo: tempoSchema.optional(),
+  /** What the engine prescribed when the workout was started, with the reason. */
+  prescription: z
+    .object({
+      weightKg: z.number().finite().optional(),
+      /** Target reps (or seconds) per set. */
+      reps: z.array(z.number().nonnegative()),
+      /** The weight before a readiness adjustment, when there was one. */
+      baseWeightKg: z.number().finite().optional(),
+      reason: z.object({
+        code: z.string().min(1),
+        params: z.record(z.string(), z.union([z.number(), z.string()])),
+      }),
+    })
+    .optional(),
   sets: z.array(loggedSetSchema),
   note: z.string().max(1000).optional(),
 })

@@ -2,7 +2,7 @@
 
 Prywatna aplikacja do treningu hybrydowego: siłownia (sylwetka, ogólna sprawność) i bieganie. Sama układa plan, rozpisuje kolejne jednostki na podstawie celów, wyników i samopoczucia, a wszystko, co zaplanuje, można zmienić ręcznie. Jest planerem i dziennikiem: służy do szybkiego wpisywania treningów, śledzenia progresu i raportów.
 
-Ten katalog to specyfikacja, na której opiera się budowa. Stan: **wersja 1.2** (2026-11-24), po decyzjach użytkownika: zegarek Garmin, bez Stravy, iPhone, bez timera przerw, najpierw dziennik treningów, potem programowanie.
+Ten katalog to specyfikacja, na której opiera się budowa. Stan: **wersja 1.3** (2026-11-29). Wersja 1.2 uwzględniła decyzje użytkownika: zegarek Garmin, bez Stravy, iPhone, bez timera przerw, najpierw dziennik treningów, potem programowanie. Wersja 1.3 doprecyzowuje programowanie siły (M2) na podstawie prawdziwych wyników: plan odwołuje się do „Moich treningów”, tygodnie i statusy sesji są wyliczane, a reguły silnika obejmują stałą liczbę powtórzeń, serie na różnych ciężarach, pracę stałą i ćwiczenia bez ciężaru.
 
 ## Dokumenty
 

@@ -59,6 +59,10 @@ flowchart LR
 
 Wzór dla dowolnej liczby tygodni `N`: `RIR(t) = round(start − (start − koniec) × (t − 1) / (N − 1))`, gdzie start/koniec to 3/1 dla wielostawowych i 2/0 dla izolowanych. Dla początkujących koniec to 2 (wielostawowe) i 1 (izolowane).
 
+Kategoria wynika z rangi ćwiczenia w sesji: ćwiczenia **główne** i **pomocnicze** liczą się jak wielostawowe, **akcesoryjne** jak izolowane.
+
+Gdy slot ma własny docelowy RIR, jest on RIR-em ostatniego tygodnia pracy. Blok zaczyna wtedy od RIR o 2 wyższego (najwyżej 4) i schodzi do niego tym samym wzorem.
+
 ## 4. Siła: szkielet
 
 ### 4.1 Podział tygodnia
@@ -147,7 +151,9 @@ Wszystkie serie robocze ćwiczenia mają ten sam ciężar. RIR jest podawany opc
 
 **Dwa zastosowania e1RM.** Silnik w receptach używa wzoru z RIR, bo potrzebuje oszacowania możliwości. Wykresy postępów i rekordy używają wersji bez RIR (`ciężar × (1 + powtórzenia / 30)`), czyli tylko tego, co faktycznie wykonano: ocena zapasu jest subiektywna i nie powinna zmieniać historii.
 
-**RIR na ćwiczenie.** Zapas podaje się raz dla ćwiczenia; silnik przyjmuje go dla wszystkich serii. Opcjonalny RIR pojedynczej serii ma pierwszeństwo.
+**RIR na ćwiczenie.** Zapas podaje się raz dla ćwiczenia; silnik przyjmuje go dla wszystkich serii. Opcjonalny RIR pojedynczej serii ma pierwszeństwo. Gdy wpis nie ma ani podanego, ani docelowego RIR (starsze wpisy z dziennika), silnik przyjmuje RIR docelowy bieżącej recepty.
+
+**Stała liczba powtórzeń.** Slot z równymi granicami zakresu (np. 4 × 5) nie wymaga osobnych reguł. Gdy wszystkie serie osiągną cel, a wyższy ciężar jeszcze się w nim nie mieści, silnik dokłada powtórzenie (reguła 7b). Gdy prognoza na wyższym ciężarze sięgnie celu, dokłada ciężar i wraca do zadanej liczby powtórzeń.
 
 ### 5.2 Wykonanie referencyjne
 
@@ -160,6 +166,10 @@ Ostatnie wykonanie tego samego ćwiczenia, które spełnia wszystkie warunki:
 
 **Ciężar roboczy** wykonania to ciężar, na którym zrobiono najwięcej serii roboczych (przy remisie wyższy). **e1RM wykonania** to najwyższe e1RM spośród jego serii.
 
+**Serie na innym ciężarze.** Seria cięższa niż ciężar roboczy jest przeliczana na równoważną liczbę powtórzeń na ciężarze roboczym (wzorem e1RM, w dół). Seria lżejsza, w której powtórzenia zmieściły się w zakresie, nie jest ani sukcesem, ani porażką: uruchamia regułę 6c.
+
+Gdy żadne wykonanie nie spełnia pierwszych trzech warunków (np. były tylko niepełne sesje), punktem odniesienia jest ostatnie wykonanie w ogóle. Wykonanie starsze niż 28 dni obsługuje reguła 3.
+
 ### 5.3 Tabela decyzji
 
 Silnik sprawdza warunki po kolei i stosuje pierwszy pasujący.
@@ -169,10 +179,11 @@ Silnik sprawdza warunki po kolei i stosuje pierwszy pasujący.
 | 1 | Brak historii ćwiczenia | `CALIBRATE` | Tryb kalibracji (§5.4) |
 | 2 | Tydzień deloadu | `DELOAD` | Ciężar × 0,9; serie × 0,5 (w górę, min. 1); powtórzenia = dół zakresu; RIR 4+ |
 | 3 | Od ostatniego wykonania minęło > 28 dni | `RETURN_FROM_BREAK` | Ciężar − 5% za każdy pełny tydzień przerwy ponad 2 (maks. −20%); powtórzenia = dół zakresu + 1 |
-| 4 | Pierwszy tydzień bloku, ćwiczenie ma historię | `BLOCK_START` | Ciężar bez zmian; powtórzenia = prognoza z e1RM dla RIR pierwszego tygodnia, w granicach zakresu. Gdy prognoza < dół zakresu: ciężar o jeden skok w dół, aż prognoza zmieści się w zakresie |
+| 4 | Pierwszy tydzień bloku, wykonanie referencyjne pochodzi sprzed bloku | `BLOCK_START` | Ciężar bez zmian; powtórzenia = prognoza z e1RM dla RIR pierwszego tygodnia, w granicach zakresu. Gdy prognoza < dół zakresu: ciężar o jeden skok w dół, aż prognoza zmieści się w zakresie. Gdy skok jest tak duży, że lżejszy ciężar wypada powyżej zakresu, zostaje ten z dwóch, którego prognoza jest bliżej zakresu |
 | 5 | Zakres powtórzeń slotu inny niż w wykonaniu referencyjnym | `RANGE_CHANGE` | Ciężar = `e1RM / (1 + (środek zakresu + RIR) / 30)`, zaokrąglony w dół do skoku |
 | 6a | Jakakolwiek seria < dół zakresu, pierwszy raz | `HOLD_BELOW_RANGE` | Ten sam ciężar; cel = dół zakresu w każdej serii |
 | 6b | Jakakolwiek seria < dół zakresu, drugi raz z rzędu | `REDUCE` | Ciężar − 10% (w dół do skoku); cel = środek zakresu |
+| 6c | Część serii na ciężarze niższym niż roboczy, z powtórzeniami w zakresie | `HOLD_MIXED_WEIGHT` | Ciężar roboczy we wszystkich seriach; cel = dół zakresu. Nie liczy się jako wykonanie poniżej zakresu |
 | 7 | Wszystkie serie ≥ góra zakresu **i** prognoza na ciężarze + skok ≥ dół zakresu | `ADD_WEIGHT` | Ciężar + skok; powtórzenia = prognoza, w granicach [dół, góra − 1] |
 | 7a | Jak w 7, a średni podany RIR ≥ docelowy + 2 | `ADD_WEIGHT_FAST` | Ciężar + 2 skoki, o ile prognoza ≥ dół zakresu |
 | 7b | Wszystkie serie ≥ góra zakresu, ale prognoza na wyższym ciężarze < dół zakresu | `EXTEND_REPS` | Ten sam ciężar; cel = poprzednie powtórzenia + 1 (dozwolone do góry zakresu + 5) |
@@ -180,6 +191,10 @@ Silnik sprawdza warunki po kolei i stosuje pierwszy pasujący.
 | 9 | Pozostałe przypadki | `ADD_REPS` | Ten sam ciężar; w każdej serii poprzednie powtórzenia + 1, najwyżej do góry zakresu. Gdy średni podany RIR ≥ docelowy + 2: + 2 (`ADD_REPS_FAST`) |
 
 Reguła 7b chroni lekkie ćwiczenia, w których jeden skok to duży procent ciężaru (np. wznosy bokiem z 8 na 10 kg).
+
+**Liczba serii.** Recepta ma tyle serii, ile slot. Gdy wykonanie referencyjne miało ich mniej, brakujące serie dostają najniższy cel z wyliczonych.
+
+**Bez ciężaru.** Gdy wykonanie nie ma zapisanego ciężaru (masa ciała bez dodatkowego obciążenia i bez znanej masy ciała, ćwiczenie bez obciążenia, ciężar niewpisany), silnik nie ma z czego liczyć prognozy. Progresja idzie wtedy samymi powtórzeniami: reguły 6a, 7b, 8 i 9 działają bez zmian, reguła 6b powtarza 6a, reguła 4 powtarza ostatnie powtórzenia, a reguły 3 i 5 ustawiają cel na dół zakresu (+ 1 po przerwie).
 
 Zaokrąglenia: ciężar zawsze do siatki skoku danego ćwiczenia, do najbliższej wartości, chyba że reguła mówi „w dół”. Prognoza powtórzeń jest liczona z tolerancją numeryczną, żeby wynik 9,9999 nie został obcięty do 9. Skoki domyślne: sztanga 2,5 kg, hantle 2 kg (na rękę), maszyny i wyciągi 5 kg; do zmiany w ustawieniach i per ćwiczenie.
 
@@ -193,12 +208,13 @@ Pierwsze wykonanie ćwiczenia:
 
 ### 5.5 Stagnacja
 
-Ćwiczenie jest oznaczane jako **w stagnacji**, gdy e1RM nie wzrosło w trzech kolejnych wykonaniach referencyjnych. W bieżącym bloku nic się nie zmienia poza oznaczeniem. Przy czwartym wykonaniu bez postępu aplikacja podpowiada: reset (−10% i odbudowa powtórzeń) albo zamianę ćwiczenia. Generator kolejnego bloku traktuje takie ćwiczenia jako pierwsze do rotacji (§10).
+Ćwiczenie jest oznaczane jako **w stagnacji**, gdy w trzech kolejnych wykonaniach referencyjnych wynik nie wzrósł względem poprzedniego. Wynik to średnie e1RM serii roboczych liczone bez RIR, czyli z tego, co faktycznie wykonano (dla ćwiczeń bez ciężaru: średnia liczba powtórzeń albo sekund). Pierwszy tydzień bloku, w którym powtórzeń celowo jest mniej, przerywa najwyżej jedno porównanie. Oceniane są tylko wykonania z recepty silnika; wpisy z dziennika sprzed programowania szły według innego planu. W bieżącym bloku nic się nie zmienia poza oznaczeniem. Przy czwartym wykonaniu bez postępu aplikacja podpowiada: reset (−10% i odbudowa powtórzeń) albo zamianę ćwiczenia. Generator kolejnego bloku traktuje takie ćwiczenia jako pierwsze do rotacji (§10).
 
 ### 5.6 Ćwiczenia szczególne
 
 - **Z masą ciała** (podciąganie, dipy): obciążenie = masa ciała + dodatkowy ciężar (ujemny przy odciążeniu). Progresja jak wyżej, na dodatkowym ciężarze, ze skokiem 2,5 kg. Gdy dodanie ciężaru nie jest możliwe, obowiązuje reguła 7b.
-- **Na czas** (deska): zamiast powtórzeń sekundy; krok +5 s; zakres np. 30–60 s.
+- **Na czas** (deska): zamiast powtórzeń sekundy; krok +5 s; zakres np. 30–60 s. Ciężar, jeśli jest, pozostaje bez zmian.
+- **Praca stała** (rozgrzewka, mobilność, plyometria, izometria): slot ze stałą liczbą powtórzeń lub sekund i bez docelowego RIR. Silnik niczego tu nie progresuje: recepta powtarza ostatnie wartości (`FIXED`), także w tygodniu deloadu.
 - **Jednostronne:** zapisywane raz, z założeniem tej samej pracy na obie strony.
 
 ### 5.7 Przykład
@@ -432,6 +448,10 @@ Wykonywane przy pierwszym otwarciu aplikacji w nowym tygodniu, także offline.
 4. Wygenerowanie sesji nowego tygodnia: układ dni (§7), kilometraż i przepisy biegów (§6), numery tygodnia dla RIR (§3).
 5. Recepty siłowe są wyliczane przy otwarciu sesji, więc zawsze uwzględniają najnowsze wyniki. Podgląd w Planie pokazuje wartości przewidywane.
 
+**Stan wyliczany, nie zapisywany.** Tygodnie i ich sesje nie są dokumentami: numer tygodnia, deload, daty i statusy sesji wylicza się z bloku, logów i decyzji użytkownika (pominięcie, przeniesienie). „Przejście na nowy tydzień” nie wymaga więc żadnej operacji poza otwarciem kolejnego bloku, gdy poprzedni się skończył. Niewykonana sesja z minionego tygodnia jest pokazywana jako pominięta, a wpis po fakcie zmienia jej status sam.
+
+**Etapy.** W M2 numer tygodnia wynika z kalendarza (liczba tygodni od początku bloku), a kolejny blok startuje sam z tymi samymi sesjami. Reguły zależne od realizacji (punkt 3) i propozycja zmian w kolejnym bloku (§10) dochodzą w M3.
+
 ### 9.3 Pauza i powrót
 
 Pauza zgłoszona (zakres dat) albo wykryta (2 tygodnie bez sesji):
@@ -485,7 +505,12 @@ Każda recepta niesie kod powodu i parametry. Interfejs zamienia je na jedno zda
 |---|---|
 | `CALIBRATE` | „Pierwszy raz. Dobierz ciężar na około 10 powtórzeń z zapasem 2.” |
 | `ADD_REPS` | „Ostatnio 80 kg × 8, 8, 7. Dziś po jednym powtórzeniu więcej.” |
+| `ADD_REPS_FAST` | „Ostatnio 80 kg × 8, 8, 7 z dużym zapasem. Dziś po dwa powtórzenia więcej.” |
 | `ADD_WEIGHT` | „Ostatnio 80 kg × 10, 10, 10: góra zakresu. Dokładamy 2,5 kg.” |
+| `ADD_WEIGHT_FAST` | „Ostatnio 80 kg × 10, 10, 10 z dużym zapasem. Dokładamy 5 kg.” |
+| `RANGE_CHANGE` | „Nowy zakres powtórzeń: ciężar przeliczony z ostatniego wyniku.” |
+| `HOLD_MIXED_WEIGHT` | „Ostatnio serie na różnych ciężarach. Dziś wszystkie na 75 kg.” |
+| `FIXED` | „Praca stała: jak ostatnio.” |
 | `EXTEND_REPS` | „Kolejny ciężar to za duży skok. Zostajemy na 8 kg i dokładamy powtórzenia.” |
 | `HOLD_HARD` | „Ostatnio było ciężej niż planowano. Powtarzamy.” |
 | `HOLD_BELOW_RANGE` | „Ostatnio poniżej zakresu. Jeszcze jedna próba na tym ciężarze.” |
@@ -505,9 +530,9 @@ Wszystkie stałe są w jednym miejscu (`engine/config.ts`).
 
 | Grupa | Parametry |
 |---|---|
-| Blok | liczba tygodni pracy (4), RIR start/koniec (3/1, 2/0), mnożniki deloadu (ciężar 0,9, serie 0,5) |
-| Progresja | stała e1RM (30), okno wykonania referencyjnego (28 dni), redukcja (10%), powrót (5% / tydz., maks. 20%), próg stagnacji (3 wykonania), próg przyspieszenia (RIR + 2), rozszerzenie zakresu (+5) |
-| Skoki | sztanga 2,5; hantle 2; maszyna 5; masa ciała 2,5 |
+| Blok | liczba tygodni pracy (4), RIR start/koniec (3/1, 2/0), RIR początku bloku przy własnym celu slotu (+2, maks. 4), RIR deloadu (4), mnożniki deloadu (ciężar 0,9, serie 0,5) |
+| Progresja | stała e1RM (30), okno wykonania referencyjnego (28 dni), redukcja (10%), powrót (5% / tydz., maks. 20%), próg stagnacji (3 wykonania), próg przyspieszenia (RIR + 2), rozszerzenie zakresu (+5), krok ćwiczeń na czas (5 s) |
+| Skoki | sztanga 2,5; hantle 2; maszyna 5; masa ciała 2,5; ćwiczenie bez określonego sprzętu 2,5 |
 | Szacowanie czasu sesji | 40 s na serię; przerwy przyjmowane do szacunku 180 / 150 / 90 s |
 | Objętość | tabela §4.3, mnożniki nóg §4.4 |
 | Bieg: tempa | procenty VDOT z §6.2, szerokość zakresu ± 5 s/km |

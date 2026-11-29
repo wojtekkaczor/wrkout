@@ -13,6 +13,7 @@ import {
   type WorkoutTemplate,
 } from '@/domain'
 import { draftExercises } from '@/engine'
+import { plannedWorkout, removeTemplateFromPlan } from './plan'
 import { repos } from './repos'
 
 /** Today's calendar day in the device's time zone. */
@@ -28,34 +29,51 @@ export async function finishedWorkoutLogs(): Promise<Doc<WorkoutLog>[]> {
 }
 
 /**
- * Starts a workout and returns its id. From one of "Moje treningi" the sets
- * come filled in like last time; without a template the workout starts empty.
+ * Starts a workout and returns its id. A session of the active plan comes with
+ * the engine's prescription for its day; any other workout from "Moje treningi"
+ * is filled in like last time; without a template the workout starts empty.
+ * A planned session that is already being filled in is reopened, not duplicated.
  */
 export async function startWorkout(options: { templateId?: string; date?: Day } = {}): Promise<string> {
   const now = Date.now()
+  const date = options.date ?? today()
   const template = options.templateId
     ? await repos.workoutTemplates.get(options.templateId)
     : undefined
-  let exercises: WorkoutLog['exercises'] = []
-  if (template) {
-    const exerciseDocs = await repos.exercises.list()
-    exercises = draftExercises({
-      template: template.data,
-      logs: await finishedWorkoutLogs(),
-      exercises: new Map<string, Exercise>(exerciseDocs.map((doc) => [doc.id, doc.data])),
-    })
-  }
-  const id = uuidv7(now)
   const data: WorkoutLog = {
     title: template?.data.name ?? 'Trening',
     status: 'in_progress',
-    date: options.date ?? today(),
+    date,
     loggedAt: now,
-    exercises,
+    exercises: [],
   }
   if (template) {
     data.templateId = template.id
+    const allLogs = await repos.workoutLogs.list()
+    const finished = allLogs.filter((log) => log.data.status === 'done')
+    const planned = await plannedWorkout(template, date, finished)
+    if (planned) {
+      const open = allLogs.find(
+        (log) =>
+          log.data.status === 'in_progress' &&
+          log.data.plannedSessionId === planned.plannedSessionId,
+      )
+      if (open) {
+        return open.id
+      }
+      data.plannedSessionId = planned.plannedSessionId
+      data.context = planned.context
+      data.exercises = planned.exercises
+    } else {
+      const exerciseDocs = await repos.exercises.list()
+      data.exercises = draftExercises({
+        template: template.data,
+        logs: finished,
+        exercises: new Map<string, Exercise>(exerciseDocs.map((doc) => [doc.id, doc.data])),
+      })
+    }
   }
+  const id = uuidv7(now)
   await repos.workoutLogs.put(id, data)
   return id
 }
@@ -87,6 +105,7 @@ export async function saveTemplate(id: string | undefined, data: WorkoutTemplate
 
 export async function deleteTemplate(id: string): Promise<void> {
   await repos.workoutTemplates.remove(id)
+  await removeTemplateFromPlan(id)
 }
 
 export async function createExercise(data: Exercise): Promise<string> {

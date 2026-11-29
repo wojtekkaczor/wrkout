@@ -50,6 +50,18 @@ export function saveSet(
   }))
 }
 
+/** Puts a weight on every set that is not done yet (the calibration suggestion). */
+export function setRemainingWeight(
+  log: WorkoutLog,
+  exerciseIndex: number,
+  weightKg: number,
+): WorkoutLog {
+  return withExercise(log, exerciseIndex, (exercise) => ({
+    ...exercise,
+    sets: exercise.sets.map((set) => (set.done ? set : { ...set, weightKg })),
+  }))
+}
+
 export function markExerciseDone(log: WorkoutLog, exerciseIndex: number): WorkoutLog {
   return withExercise(log, exerciseIndex, (exercise) => ({
     ...exercise,

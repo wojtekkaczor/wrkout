@@ -3,18 +3,21 @@ import { useNavigate, useParams } from 'react-router'
 import {
   deleteTemplate,
   saveTemplate,
+  useActiveBlock,
   useExercisePrefs,
   useExercises,
   useWorkoutTemplate,
   useWorkoutTemplates,
 } from '@/data'
 import { uuidv7, type Slot, type WorkoutTemplate } from '@/domain'
+import { isFixedWork } from '@/engine'
 import { ExercisePicker } from '@/features/exercises/ExercisePicker'
 import { Button, Card, Screen } from '@/ui'
 
 const back = { to: '/plan', label: 'Moje treningi' }
 const inputClass = 'min-h-12 w-full rounded-xl border border-border bg-bg px-3 text-base text-text'
-const smallInput = `${inputClass} tabular text-center`
+const smallInput =
+  'tabular min-h-12 w-full rounded-xl border border-border bg-bg px-1 text-center text-base text-text'
 const labelClass = 'flex flex-col gap-1 text-[13px] text-muted'
 const iconButton = 'min-h-12 min-w-12 rounded-xl bg-surface-2 text-base disabled:opacity-40'
 
@@ -23,7 +26,7 @@ function clampInt(text: string, min: number, max: number, fallback: number): num
   return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : fallback
 }
 
-/** Create or edit one of "Moje treningi": its exercises, sets, reps, tempo. */
+/** Create or edit one of "Moje treningi": its exercises, sets, reps, target RIR, tempo. */
 export function TemplateScreen() {
   const { templateId } = useParams()
   const loaded = useWorkoutTemplate(templateId)
@@ -55,6 +58,7 @@ function TemplateEditor({ templateId, initial }: { templateId?: string; initial:
   const navigate = useNavigate()
   const exerciseDocs = useExercises()
   const prefs = useExercisePrefs()
+  const programmed = useActiveBlock()?.doc !== undefined
   const [name, setName] = useState(initial.name)
   const [slots, setSlots] = useState<Slot[]>(initial.slots)
   const [picking, setPicking] = useState(false)
@@ -69,6 +73,18 @@ function TemplateEditor({ templateId, initial }: { templateId?: string; initial:
   const update = (index: number, patch: Partial<Slot>) =>
     setSlots((current) =>
       current.map((slot, position) => (position === index ? { ...slot, ...patch } : slot)),
+    )
+  /** An empty field means no target, which makes a fixed amount fixed work. */
+  const setRir = (index: number, text: string) =>
+    setSlots((current) =>
+      current.map((slot, position) => {
+        if (position !== index) {
+          return slot
+        }
+        const { rir: _previous, ...rest } = slot
+        const value = Number.parseInt(text, 10)
+        return Number.isFinite(value) ? { ...rest, rir: Math.min(6, Math.max(0, value)) } : rest
+      }),
     )
   const move = (index: number, direction: -1 | 1) =>
     setSlots((current) => {
@@ -125,7 +141,7 @@ function TemplateEditor({ templateId, initial }: { templateId?: string; initial:
             className="rounded-2xl border border-border bg-surface p-4"
           >
             <h2 className="text-base font-semibold [overflow-wrap:anywhere]">{exerciseName}</h2>
-            <div className="mt-3 grid grid-cols-4 gap-2">
+            <div className="mt-3 grid grid-cols-5 gap-2">
               <label className={labelClass}>
                 Serie
                 <input
@@ -177,7 +193,26 @@ function TemplateEditor({ templateId, initial }: { templateId?: string; initial:
                   className={smallInput}
                 />
               </label>
+              <label className={labelClass}>
+                Zapas
+                <input
+                  inputMode="numeric"
+                  autoComplete="off"
+                  maxLength={1}
+                  placeholder="–"
+                  value={slot.rir ?? ''}
+                  onFocus={(event) => event.target.select()}
+                  onChange={(event) => setRir(index, event.target.value)}
+                  className={smallInput}
+                />
+              </label>
             </div>
+            {programmed && isFixedWork(slot) ? (
+              <p className="mt-2 text-[13px] text-muted">
+                Stała liczba bez zapasu to praca stała: plan powtarza ją bez progresji. Podaj
+                zapas albo zakres, żeby ćwiczenie było programowane.
+              </p>
+            ) : null}
             <div className="mt-2 flex gap-2">
               <button
                 type="button"

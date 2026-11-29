@@ -11,8 +11,11 @@ import {
   useWorkoutTemplates,
 } from '@/data'
 import { startOfWeek } from '@/engine'
+import { blockWeekLabel } from '@/features/plan/labels'
+import { usePlan } from '@/features/plan/usePlan'
 import { countDone } from '@/features/session/edit'
 import { Button, Card, Screen, formatDay, formatDistance, isStandalone, plural } from '@/ui'
+import { PlannedToday } from './PlannedToday'
 
 const DATE_FORMAT = new Intl.DateTimeFormat('pl-PL', {
   weekday: 'long',
@@ -30,9 +33,13 @@ const DAYS_FORMS = ['dzień', 'dni', 'dni'] as const
 const linkButton =
   'flex min-h-12 items-center justify-center rounded-xl border border-border bg-surface-2 px-4 text-base font-semibold'
 
-/** Journal mode: pick a workout to log, continue one in progress, or add a run. */
+/**
+ * Journal mode: pick a workout to log, continue one in progress, or add a run.
+ * With programming on, today's session of the plan comes first.
+ */
 export function TodayScreen() {
   const navigate = useNavigate()
+  const plan = usePlan()
   const templates = useWorkoutTemplates()
   const logs = useWorkoutLogs()
   const runs = useRunLogs()
@@ -93,12 +100,36 @@ export function TodayScreen() {
     .filter((template) => !template.data.archived)
     .sort((a, b) => a.data.order - b.data.order || a.data.name.localeCompare(b.data.name, 'pl'))
 
+  const block = plan?.block?.data
+  const planWeek = plan?.week
+  // Sessions of the plan show their own "continue" button.
+  const plannedIds = new Set(
+    plan && planWeek ? plan.sessions(planWeek).map((session) => session.logId) : [],
+  )
+  const otherInProgress = inProgress.filter((log) => !plannedIds.has(log.id))
+  const inPlan = new Set(block?.sessions.map((session) => session.templateId))
+  const outsidePlan = sortedTemplates.filter((template) => !inPlan.has(template.id))
+  const listed = block ? outsidePlan : sortedTemplates
+
   return (
-    <Screen title="Dziś" subtitle={formatToday(new Date())}>
-      {inProgress.length > 0 ? (
+    <Screen
+      title="Dziś"
+      subtitle={[formatToday(new Date()), block && planWeek ? blockWeekLabel(block, planWeek) : '']
+        .filter(Boolean)
+        .join(' · ')}
+    >
+      {plan && planWeek ? (
+        <PlannedToday
+          plan={plan}
+          week={planWeek}
+          progress={new Map(inProgress.map((log) => [log.id, countDone(log.data)]))}
+        />
+      ) : null}
+
+      {otherInProgress.length > 0 ? (
         <Card title="W trakcie">
           <ul className="flex flex-col gap-2">
-            {inProgress.map((log) => {
+            {otherInProgress.map((log) => {
               const progress = countDone(log.data)
               return (
                 <li key={log.id}>
@@ -118,15 +149,15 @@ export function TodayScreen() {
         </Card>
       ) : null}
 
-      <Card title="Wpisz trening">
-        {templates && sortedTemplates.length === 0 ? (
+      <Card title={block ? 'Poza planem' : 'Wpisz trening'}>
+        {templates && !block && sortedTemplates.length === 0 ? (
           <p className="mb-3 text-muted">
             Nie masz jeszcze swoich treningów. Ułóż je w zakładce Treningi albo wczytaj kopię w
             Profilu.
           </p>
         ) : null}
         <ul className="flex flex-col gap-2">
-          {sortedTemplates.map((template) => {
+          {listed.map((template) => {
             const last = lastDone.get(template.id)
             return (
               <li key={template.id}>

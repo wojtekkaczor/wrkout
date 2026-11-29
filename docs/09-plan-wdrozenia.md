@@ -62,7 +62,7 @@ Baza D1 nie jest potrzebna przed M4 i dopiero wtedy zostanie podłączona.
 **Zakres**
 
 - Import dotychczasowych wyników z arkusza użytkownika (treningi siłowe i biegi) wraz z jego ćwiczeniami i sesjami.
-- Ćwiczenia: lista z importu, własne i około 25 wbudowanych, używanych przez gotowe zestawy; ustawienia ćwiczenia (notatka, skok ciężaru, zwykły zakres powtórzeń). Pełna biblioteka (około 120) dochodzi z programowaniem w M2.
+- Ćwiczenia: lista z importu, własne i około 25 wbudowanych, używanych przez gotowe zestawy; ustawienia ćwiczenia (notatka, skok ciężaru, zwykły zakres powtórzeń). Pełna biblioteka (około 120) dochodzi w M3, razem z rotacją ćwiczeń i zamiennikami.
 - „Moje treningi”: sesje układane ręcznie albo z gotowego zestawu (2, 3 lub 4 treningi w tygodniu).
 - Ustawienia: początek tygodnia w raportach, skoki ciężaru.
 - Ekran „Dziś” w trybie dziennika: wybór treningu do wpisania, bieg, trening dowolny.
@@ -89,11 +89,17 @@ Baza D1 nie jest potrzebna przed M4 i dopiero wtedy zostanie podłączona.
 
 **Zakres**
 
-- Kreator w części siłowej; generowanie szkieletu tygodnia z szablonów albo przejęcie „Moich treningów”.
+- Kreator w części siłowej (staż, treningi tygodnia z dniami, długość bloku, podgląd tygodnia); szkielet tygodnia z gotowych zestawów albo z przejętych „Moich treningów”.
 - Silnik: progresja (tabela decyzji), kalibracja nowych ćwiczeń, RIR w tygodniach bloku, deload, powrót po przerwie, stagnacja, wyjaśnienia „Dlaczego?”.
-- Tygodnie i zaplanowane sesje; przejście na nowy tydzień.
+- Tygodnie i zaplanowane sesje wyliczane z bloku i logów; kolejny blok otwiera się sam.
 - Plan: widok tygodnia, edycja szkieletu, przenoszenie, pomijanie, nadpisanie recepty; zmiany użytkownika mają pierwszeństwo.
 - Ekran „Dziś” w trybie programowanym: dzisiejsza sesja z receptą.
+
+Uwagi do zakresu:
+
+- Numer tygodnia wynika w M2 z kalendarza. Powtórzenie tygodnia przy niskiej realizacji, pauza i propozycja zmian w kolejnym bloku to M3.
+- Reguły samopoczucia są w silniku (scenariusz S5), a pytanie przed sesją dochodzi w M3.
+- Sprzęt z FR-ONB-6 sprowadza się w M2 do skoków obciążenia w Profilu i w ustawieniach ćwiczenia.
 
 **Wymagania:** FR-ONB-1, 4, 6, 8 · FR-PLAN-1–3, 5 · FR-STR-1 (recepta), 9 · FR-ENG-1–3, 7–9 · FR-EDIT-1, 4–6, 10.
 

@@ -1,15 +1,19 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import type {
+  Block,
   BodyMetric,
   Doc,
   Exercise,
   ExercisePrefs,
+  PlannedSession,
+  Profile,
   RunLog,
   Settings,
   WorkoutLog,
   WorkoutTemplate,
 } from '@/domain'
 import { getLastExportAt } from './backup'
+import { activeBlock, loadProfile } from './plan'
 import { repos } from './repos'
 import { loadSettings } from './settings'
 
@@ -51,6 +55,23 @@ export function useBodyMetrics(): BodyMetric[] | undefined {
   return useLiveQuery(async () => {
     const docs = await repos.bodyMetrics.list()
     return docs.map((doc) => doc.data).sort((a, b) => a.date.localeCompare(b.date))
+  }, [])
+}
+
+export function useProfile(): Profile | undefined {
+  return useLiveQuery(() => loadProfile(), [])
+}
+
+/** The block being trained now; `{ doc: undefined }` in journal mode. */
+export function useActiveBlock(): { doc?: Doc<Block> } | undefined {
+  return useLiveQuery(async () => ({ doc: await activeBlock() }), [])
+}
+
+/** The user's decisions about sessions (skipped, moved), keyed by session id. */
+export function usePlannedSessions(): Map<string, PlannedSession> | undefined {
+  return useLiveQuery(async () => {
+    const docs = await repos.plannedSessions.list()
+    return new Map(docs.map((doc) => [doc.id, doc.data]))
   }, [])
 }
 

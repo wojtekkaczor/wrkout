@@ -9,6 +9,7 @@ import {
   removeSet,
   saveSet,
   setExerciseRir,
+  setRemainingWeight,
   toggleSet,
 } from './edit'
 
@@ -72,6 +73,14 @@ describe('session edits', () => {
 
     expect(next.exercises[0]?.sets).toHaveLength(4)
     expect(next.exercises[0]?.sets[3]).toEqual(set(60, 8))
+  })
+
+  it('puts a weight on the sets that are not done yet', () => {
+    const started = toggleSet(log(), 0, 0)
+    const next = setRemainingWeight(started, 0, 67.5)
+
+    expect(next.exercises[0]?.sets.map((entry) => entry.weightKg)).toEqual([60, 67.5, 67.5])
+    expect(next.exercises[1]).toEqual(started.exercises[1])
   })
 
   it('removes a set', () => {

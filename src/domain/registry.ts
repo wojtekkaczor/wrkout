@@ -1,8 +1,11 @@
 import type { z } from 'zod'
+import { BLOCK_SCHEMA_VERSION, blockSchema } from './block'
 import { BODY_METRIC_SCHEMA_VERSION, bodyMetricSchema } from './bodyMetric'
 import type { DocType } from './doc'
 import { EXERCISE_SCHEMA_VERSION, exerciseSchema } from './exercise'
 import { EXERCISE_PREFS_SCHEMA_VERSION, exercisePrefsSchema } from './exercisePrefs'
+import { PLANNED_SESSION_SCHEMA_VERSION, plannedSessionSchema } from './plannedSession'
+import { PROFILE_SCHEMA_VERSION, profileSchema } from './profile'
 import { RUN_LOG_SCHEMA_VERSION, runLogSchema } from './runLog'
 import { SETTINGS_SCHEMA_VERSION, settingsSchema } from './settings'
 import { WORKOUT_LOG_SCHEMA_VERSION, workoutLogSchema } from './workoutLog'
@@ -17,6 +20,9 @@ export type DocSchema = { schema: z.ZodType; version: number }
  */
 export const DOC_SCHEMAS = {
   settings: { schema: settingsSchema, version: SETTINGS_SCHEMA_VERSION },
+  profile: { schema: profileSchema, version: PROFILE_SCHEMA_VERSION },
+  block: { schema: blockSchema, version: BLOCK_SCHEMA_VERSION },
+  plannedSession: { schema: plannedSessionSchema, version: PLANNED_SESSION_SCHEMA_VERSION },
   exercise: { schema: exerciseSchema, version: EXERCISE_SCHEMA_VERSION },
   exercisePrefs: { schema: exercisePrefsSchema, version: EXERCISE_PREFS_SCHEMA_VERSION },
   workoutTemplate: { schema: workoutTemplateSchema, version: WORKOUT_TEMPLATE_SCHEMA_VERSION },

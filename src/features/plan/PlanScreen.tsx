@@ -3,12 +3,24 @@ import { Link } from 'react-router'
 import { STARTER_SETS } from '@/catalog'
 import { addStarterSet, useWorkoutTemplates } from '@/data'
 import { Button, Card, EXERCISES_FORMS, SETS_FORMS, Screen, Sheet, plural } from '@/ui'
+import { blockWeekLabel } from './labels'
+import { usePlan } from './usePlan'
+import { WeekCard } from './WeekCard'
 
 const SESSIONS_FORMS = ['trening', 'treningi', 'treningów'] as const
 
-/** "Moje treningi": the sessions the user picks from when logging (FR-PLAN-10). */
+const linkButton =
+  'flex min-h-12 items-center justify-center rounded-xl border border-border bg-surface-2 px-4 text-base font-semibold'
+
+/**
+ * In journal mode: "Moje treningi", the sessions the user picks from when
+ * logging (FR-PLAN-10). With programming on: the week of the plan first, and
+ * the same list below it as the skeleton to edit.
+ */
 export function PlanScreen() {
   const templates = useWorkoutTemplates()
+  const plan = usePlan()
+  const block = plan?.block?.data
   const [choosing, setChoosing] = useState(false)
   const [adding, setAdding] = useState(false)
   const sorted = [...(templates ?? [])].sort(
@@ -26,7 +38,18 @@ export function PlanScreen() {
   }
 
   return (
-    <Screen title="Moje treningi" subtitle="Sesje, z których wybierasz trening do wpisania">
+    <Screen
+      title={block ? 'Plan' : 'Moje treningi'}
+      subtitle={
+        block
+          ? plan.week
+            ? blockWeekLabel(block, plan.week)
+            : `Blok ${block.index}`
+          : 'Sesje, z których wybierasz trening do wpisania'
+      }
+    >
+      {plan && block ? <WeekCard plan={plan} /> : null}
+      {block ? <h2 className="-mb-2 mt-2 text-base font-semibold">Moje treningi</h2> : null}
       {templates && sorted.length === 0 ? (
         <Card title="Brak treningów">
           <p className="text-muted">
@@ -67,6 +90,23 @@ export function PlanScreen() {
       <Button variant="secondary" onClick={() => setChoosing(true)}>
         Dodaj gotowy zestaw
       </Button>
+
+      {plan && block ? (
+        <Link to="/plan/programowanie" className={linkButton}>
+          Ustawienia planu
+        </Link>
+      ) : null}
+      {plan && !block ? (
+        <Card title="Programowanie">
+          <p className="text-muted">
+            Aplikacja może sama rozpisywać ciężary i powtórzenia na kolejne treningi, na podstawie
+            Twoich wyników. Wpisywanie zostaje takie samo.
+          </p>
+          <Link to="/plan/programowanie" className={`${linkButton} mt-3`}>
+            Włącz programowanie
+          </Link>
+        </Card>
+      ) : null}
 
       {choosing ? (
         <Sheet title="Gotowe zestawy treningów" onClose={() => setChoosing(false)}>

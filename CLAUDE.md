@@ -17,7 +17,7 @@ Specyfikacja w `docs/` (start: `docs/README.md`). Przed zmianą zachowania aplik
 - `src/engine` to czyste funkcje: bez Reacta, Dexie, sieci i zegara systemowego („teraz” jest parametrem). Importuje tylko `src/domain` i `src/catalog`.
 - `worker/` nie zawiera logiki treningowej; importuje tylko `src/domain`.
 - Stałe silnika wyłącznie w `src/engine/config.ts`.
-- Wartości pochodne (e1RM, VDOT, stagnacja) wylicza się z logów; nie zapisuje się ich jako stanu.
+- Wartości pochodne (e1RM, VDOT, stagnacja, numer tygodnia bloku, status sesji planu) wylicza się z logów i bloku; nie zapisuje się ich jako stanu.
 - Każda zmiana struktury planu przechodzi przez `PlanOp` i walidator.
 - Dane w jednostkach podstawowych: kilogramy, metry, sekundy.
 

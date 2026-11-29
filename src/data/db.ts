@@ -28,6 +28,8 @@ export class WrkoutDb extends Dexie {
   runLogs!: DocTable
   exercisePrefs!: DocTable
   bodyMetrics!: DocTable
+  blocks!: DocTable
+  plannedSessions!: DocTable
   syncState!: Table<SyncState, string>
   /** Values that belong to this device only: never synced, never exported. */
   localState!: Table<LocalState, string>
@@ -49,11 +51,18 @@ export class WrkoutDb extends Dexie {
       bodyMetrics: 'id, dirty, data.date',
       localState: 'key',
     })
+    this.version(4).stores({
+      blocks: 'id, dirty',
+      plannedSessions: 'id, dirty',
+    })
   }
 }
 
 const TABLE_BY_TYPE = {
   settings: 'singletons',
+  profile: 'singletons',
+  block: 'blocks',
+  plannedSession: 'plannedSessions',
   exercise: 'exercises',
   workoutTemplate: 'workoutTemplates',
   workoutLog: 'workoutLogs',
