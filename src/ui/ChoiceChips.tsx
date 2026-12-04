@@ -32,10 +32,10 @@ export function ChoiceChips<T extends string | number>({
             aria-checked={selected}
             onClick={() => onChange(selected && clearable ? undefined : choice.value)}
             className={[
-              'tabular min-h-12 min-w-12 rounded-xl px-3 text-base',
+              'tabular min-h-11 min-w-11 rounded-xl px-3 text-body transition-colors',
               selected
                 ? 'bg-accent font-semibold text-accent-contrast'
-                : 'border border-border bg-surface-2 text-text',
+                : 'bg-surface-2 text-text',
             ].join(' ')}
           >
             {choice.label}

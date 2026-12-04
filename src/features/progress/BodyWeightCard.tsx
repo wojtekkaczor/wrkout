@@ -30,9 +30,9 @@ export function BodyWeightCard() {
   return (
     <Card title="Waga ciała">
       {latest ? (
-        <p className="tabular text-xl font-semibold">
+        <p className="tabular text-headline font-semibold">
           {formatKg(latest.weightKg)}{' '}
-          <span className="text-[13px] font-normal text-muted">
+          <span className="text-caption font-normal text-muted">
             {formatDay(latest.date)}
             {change ? ` · ${change}` : ''}
           </span>
@@ -63,7 +63,7 @@ function BodyWeightSheet({ metrics, onClose }: { metrics: BodyMetric[]; onClose:
 
   return (
     <Sheet title="Waga ciała" onClose={onClose}>
-      <label className="flex flex-col gap-1 text-[13px] text-muted">
+      <label className="flex flex-col gap-1 text-caption text-muted">
         Data pomiaru
         <input
           type="date"
@@ -80,7 +80,7 @@ function BodyWeightSheet({ metrics, onClose }: { metrics: BodyMetric[]; onClose:
               setWeightKg(saved.weightKg)
             }
           }}
-          className="min-h-12 rounded-xl border border-border bg-bg px-3 text-base text-text"
+          className="min-h-12 rounded-xl border border-border bg-bg px-3 text-body text-text"
         />
       </label>
       <NumberStepper label="Waga" unit="kg" value={weightKg} step={0.1} onChange={setWeightKg} />

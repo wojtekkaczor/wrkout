@@ -114,8 +114,7 @@ test('handles an overdue session: skip, restore, move', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Trening A/ })).toContainText('min')
 
   await tabs(page).getByRole('link', { name: 'Dziś' }).click()
-  await expect(page.getByText('Dziś wolne. Najbliższy trening:')).toBeVisible()
-  await expect(page.getByText('Plan: piątek')).toBeVisible()
+  await expect(page.getByText('Dziś wolne · najbliższy trening: piątek')).toBeVisible()
   await page.getByRole('button', { name: 'Zrób dziś' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Trening A' })).toBeVisible()
   await expect(page.getByText(/^dziś · 0 z 4 serii$/)).toBeVisible()

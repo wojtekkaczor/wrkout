@@ -275,16 +275,31 @@ Cztery sekcje wybierane segmentem u góry:
 
 Lista sekcji: Cele · Dostępność · Sprzęt i skoki obciążenia · Ograniczenia · Biblioteka ćwiczeń · Import biegów (integracje) · Trener AI (włącznik, limit, zużycie) · Dane (eksport, import, usuwanie) · Ustawienia (motyw, początek tygodnia) · O aplikacji (wersja, stan synchronizacji).
 
-### 3.14 Onboarding
+### 3.14 Start i wywiad
 
-Sześć kroków, każdy mieści się na jednym ekranie, z paskiem postępu:
+Aplikacja prowadzi nowego użytkownika do planu, zamiast pokazywać puste listy.
 
-1. **Cele:** suwak siła ↔ bieganie; partie priorytetowe (maks. 3).
-2. **Dostępność:** dni tygodnia; liczba treningów siłowych i biegowych; maksymalny czas; dwa treningi dziennie tak/nie.
-3. **Siła:** staż; sprzęt.
-4. **Bieganie:** poziom wyjściowy (wynik / swobodny bieg / zaczynam); obecny kilometraż; cel.
-5. **Ograniczenia:** bolesne obszary, wykluczone ćwiczenia (można pominąć).
-6. **Twój tydzień:** gotowy plan z akcjami „Zaczynamy” i „Popraw”.
+**Pierwsze uruchomienie.** Dopóki nie ma żadnego treningu ani planu, ekran „Dziś” to jedno zaproszenie: nagłówek „Zbudujmy Twój plan”, zdanie o tym, co się stanie (kilka pytań, około minuty, potem gotowy tydzień), jeden przycisk „Zaczynamy” oraz dwa ciche odnośniki: „Mam własny plan, ułożę treningi sam” i „Wczytaj kopię danych”. Nic więcej na tym ekranie nie konkuruje o uwagę.
+
+**Wywiad.** Pełny ekran bez paska zakładek, jedno pytanie na ekran, pasek postępu, „Wstecz” i jeden przycisk „Dalej” przy kciuku. Odpowiedzi to duże pola wyboru z jednym zdaniem objaśnienia; rozsądna odpowiedź jest zaznaczona z góry, więc cały wywiad da się przejść samym „Dalej”.
+
+| # | Pytanie | Odpowiedzi | Domyślnie |
+|---|---|---|---|
+| 1 | Na czym Ci zależy? | Sylwetka · Siła · Ogólna forma | Sylwetka |
+| 2 | Jak długo trenujesz na siłowni? | Początkujący (do roku) · Średni (1–3 lata) · Zaawansowany (ponad 3 lata) | Średni |
+| 3 | W które dni chcesz trenować siłowo? | Dni tygodnia, od 2 do 6 | Pn, Wt, Cz, Pt |
+| 4 | Ile czasu masz na trening? | 45 · 60 · 75 · 90 min | 60 min |
+| 5 | Gdzie trenujesz? | Siłownia · W domu (zaznacz: hantle i ławka, drążek) | Siłownia |
+| 6 | Które partie są dla Ciebie najważniejsze? | Do trzech partii albo żadna | Żadna |
+| 7 | Ile razy w tygodniu biegasz? | 0 · 1–2 · 3 · 4 lub więcej | 0 |
+
+Wzorem są krótkie generatory planów (Hevy Trainer, Alpha Progression, MacroFactor): pytają o cel, staż, dni, czas i sprzęt, a podział wynika z liczby dni. Nie pytamy o wiek, wagę ani rekordy, bo aplikacja nie zgaduje ciężarów. Część biegowa wywiadu (poziom, kilometraż, cel) dojdzie z programowaniem biegów w M3; na razie liczba biegów zmniejsza objętość nóg.
+
+**Twój plan.** Po ostatnim pytaniu od razu widać wynik: nazwa podziału, układ tygodnia, każda sesja z ćwiczeniami (serie × zakres) i szacowanym czasem oraz dwa–trzy zdania „Dlaczego taki plan” wynikające z odpowiedzi. Jeden przycisk „Zaczynam ten plan”; obok „Zmień odpowiedzi” i wybór początku (ten albo następny tydzień). Pod planem jedno zdanie o ciężarach: na pierwszym treningu dobierasz je sam, od drugiego prowadzi aplikacja.
+
+Przyjęcie planu zapisuje sesje w „Moich treningach”, profil i pierwszy blok. Wszystko da się potem zmienić ręcznie: ćwiczenia, serie i zakresy w edycji treningu, dni i długość bloku w ustawieniach planu. Ułożenie planu od nowa (z ustawień planu) zastępuje sesje ułożone przez aplikację; własne treningi użytkownika i historia zostają.
+
+**Użytkownik z własnymi treningami** (ułożonymi ręcznie albo z importu) widzi na „Dziś” zwykły dziennik i jedną kartę z propozycją: przejąć jego treningi do programowania (§3.16) albo ułożyć nowy plan z wywiadu.
 
 ### 3.15 Tryb dziennika (M1)
 
@@ -338,12 +353,70 @@ Przejście na programowanie (M2) nie zmienia sposobu wpisywania: te same ekrany 
 
 ## 6. System wizualny
 
-- **Motyw:** ciemny domyślnie, jasny w ustawieniach. Kolory jako zmienne semantyczne: tło, powierzchnia, tekst, tekst drugorzędny, akcent, sukces, ostrzeżenie, błąd.
-- **Akcent:** jeden kolor dla głównej akcji na ekranie. Sukces (✓) ma osobny kolor. Stan nigdy nie jest przekazywany samym kolorem; zawsze towarzyszy mu ikona lub tekst.
-- **Typografia:** czcionka systemowa. Liczby tabelaryczne (równa szerokość cyfr) w seriach i tabelach. Skala: 28 px (ciężar i powtórzenia w edycji), 20 px (liczby w wierszu serii, tytuły), 16 px (tekst), 13 px (opisy).
-- **Siatka:** odstępy co 4 px; marginesy ekranu 16 px; wysokość wiersza serii 56 px.
-- **Ruch:** krótkie przejścia paneli (do 200 ms); wyłączone przy systemowym ograniczeniu animacji.
-- **Język:** polski, krótki, konkretny. Bez żargonu tam, gdzie jest polski odpowiednik („zapas” obok RIR, „wysiłek” obok RPE).
+Zasady obowiązują każdy ekran. Powstały po przeglądzie pierwszej wersji, w której wszystkie ekrany były stosem jednakowych obramowanych kart, i opierają się na wytycznych Apple HIG, Vercel Web Interface Guidelines oraz skillu „frontend-design” Anthropic.
+
+### 6.1 Hierarchia
+
+1. **Jeden element dominujący na ekranie** i najwyżej jedna wypełniona akcja główna. Po zmrużeniu oczu ma być widać: co tu jest najważniejsze, co drugie, jakie są grupy.
+2. **Wyróżnia rozmiar, grubość i kolor tekstu, potem odstęp; ramka na końcu.** Wartość jest duża i jasna, jej etykieta mała i przygaszona („80 kg × 5” duże, „cel” małe).
+3. **Każdy główny ekran ma inny element dominujący:**
+
+| Ekran | Element dominujący | Reszta |
+|---|---|---|
+| Dziś | Jedna karta dzisiejszej sesji z przyciskiem „Zacznij” (albo zaproszenie do planu) | Pasek tygodnia, krótka lista „poza planem” |
+| Sesja | Tabela serii; przyklejony nagłówek z postępem | Własna rama bez paska zakładek, akcja „Zakończ” na dole |
+| Plan | Tydzień dzień po dniu ze statusami | Lista „Moje treningi” |
+| Postępy | Liczba-nagłówek i wykres | Przełącznik widoku, listy |
+| Profil | Zwykłe listy ustawień | — |
+| Wywiad | Pytanie i odpowiedzi | Pasek postępu, „Dalej” |
+
+### 6.2 Typografia
+
+Czcionka systemowa, grubości 400, 600 i 700. Sześć ról, żadnych pośrednich rozmiarów:
+
+| Rola | Rozmiar / grubość | Użycie |
+|---|---|---|
+| Liczba-bohater | 40 / 700, cyfry tabelaryczne | Najwyżej jedna na ekran i tylko tam, gdzie liczba jest treścią ekranu |
+| Tytuł ekranu | 30 / 700 (24 na ekranach szczegółów) | Nagłówek ekranu |
+| Nagłówek | 20 / 600 | Tytuł karty-bohatera, pytanie w panelu |
+| Tekst | 17 / 400 albo 600 | Wiersze list, treść, przyciski |
+| Tekst pomocniczy | 15 / 400 | Zdania objaśnień, wartości po prawej stronie wiersza |
+| Podpis | 13 / 500 | Etykiety sekcji, metadane, nagłówki kolumn |
+
+Liczby w seriach, tabelach i statystykach mają cyfry tabelaryczne, polski przecinek dziesiętny i jednostkę po spacji nierozdzielającej. Etykiety sekcji pisane są zwykłymi literami, bez wersalików.
+
+### 6.3 Kolor
+
+- **Trzy poziomy tekstu:** podstawowy (dane, tytuły), drugorzędny (objaśnienia; kontrast co najmniej 7:1), trzeciorzędny (metadane; co najmniej 4,5:1). Słabszy kolor tylko dla stanów nieaktywnych i linii.
+- **Trzy powierzchnie:** tło, powierzchnia podniesiona (listy, karty), powierzchnia kontrolek (pola, przyciski drugorzędne). Poziom wyraża samo wypełnienie: bez ramki i bez cienia.
+- **Akcent (niebieski)** tylko dla akcji głównej, bieżącego wyboru i dnia dzisiejszego. Nie służy dekoracji.
+- **Kolory stanu:** zielony = wykonane, bursztynowy = zaległe, czerwony = usuwanie i błędy. Stan nigdy nie jest przekazywany samym kolorem; zawsze towarzyszy mu znak lub słowo.
+
+### 6.4 Kontenery i odstępy
+
+- **Lista grupowana** (wypełniona powierzchnia, wiersze rozdzielone cienką linią) dla jednorodnych wierszy: treningi, historia, ustawienia.
+- **Karta** tylko dla samodzielnego obiektu, który różni się od sąsiadów: dzisiejsza sesja, zaproszenie do planu. Kart się nie zagnieżdża.
+- **Bez kontenera:** tytuł ekranu, pasek tygodnia, wykresy, liczby-nagłówki.
+- **Ramki** tylko jako linie między wierszami i obrys pól do wpisywania.
+- **Etykieta sekcji** stoi nad grupą, poza powierzchnią.
+- Odstępy co 4 px: 8–12 px wewnątrz grupy, 28 px między grupami, margines ekranu 16 px. Nad nagłówkiem jest więcej miejsca niż pod nim.
+
+### 6.5 Akcje i dotyk
+
+- Przycisk główny: wypełniony akcentem, pełna szerokość, 56 px, w dolnej części ekranu. Drugorzędny: wypełnienie powierzchni kontrolek, bez ramki. Trzeciorzędny: sam tekst w kolorze akcentu.
+- Napis na przycisku mówi dokładnie, co się stanie („Zaczynam ten plan”, nie „OK”).
+- Cel dotyku co najmniej 44 × 44 px; wiersz serii 56 px; rzadkie i niszczące akcje daleko od kciuka.
+- Pola liczbowe mają tekst co najmniej 16 px, żeby iOS nie powiększał ekranu.
+
+### 6.6 Stany puste, postęp, ruch
+
+- Pusty ekran mówi, co się tu pojawi, i daje jedną akcję. Nie ma ekranów typu „Brak danych”.
+- Postęp jest określony: „3 z 7 ćwiczeń” jako pasek w nagłówku sesji, kroki wywiadu jako segmenty.
+- Ruch tylko w odpowiedzi na działanie (otwarcie panelu, odhaczenie serii), 150–250 ms, wyłączony przy systemowym ograniczeniu animacji. Odhaczenie serii potwierdza obraz: znacznik się wypełnia, wiersz przygasa.
+
+### 6.7 Język
+
+Polski, krótki, konkretny. Bez żargonu tam, gdzie jest polski odpowiednik („zapas” obok RIR, „wysiłek” obok RPE).
 - **Formaty:** przecinek dziesiętny (82,5 kg), tempo jako 5:16 /km, czas jako 45:10, daty po polsku.
 
 Komponenty bazowe: przycisk, karta, panel dolny, wiersz serii, krokowy selektor liczby (stepper), żeton wyboru (chip), pasek tygodnia, wiersz zmiany w propozycji, wykres liniowy i słupkowy, segment, baner.

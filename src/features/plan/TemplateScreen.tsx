@@ -15,11 +15,11 @@ import { ExercisePicker } from '@/features/exercises/ExercisePicker'
 import { Button, Card, Screen } from '@/ui'
 
 const back = { to: '/plan', label: 'Moje treningi' }
-const inputClass = 'min-h-12 w-full rounded-xl border border-border bg-bg px-3 text-base text-text'
+const inputClass = 'min-h-12 w-full rounded-xl border border-border bg-bg px-3 text-body text-text'
 const smallInput =
-  'tabular min-h-12 w-full rounded-xl border border-border bg-bg px-1 text-center text-base text-text'
-const labelClass = 'flex flex-col gap-1 text-[13px] text-muted'
-const iconButton = 'min-h-12 min-w-12 rounded-xl bg-surface-2 text-base disabled:opacity-40'
+  'tabular min-h-12 w-full rounded-xl border border-border bg-bg px-1 text-center text-body text-text'
+const labelClass = 'flex flex-col gap-1 text-caption text-muted'
+const iconButton = 'min-h-12 min-w-12 rounded-xl bg-surface-2 text-body disabled:opacity-40'
 
 function clampInt(text: string, min: number, max: number, fallback: number): number {
   const value = Number.parseInt(text, 10)
@@ -138,9 +138,9 @@ function TemplateEditor({ templateId, initial }: { templateId?: string; initial:
           <section
             key={slot.id}
             aria-label={exerciseName}
-            className="rounded-2xl border border-border bg-surface p-4"
+            className="rounded-2xl bg-surface p-4"
           >
-            <h2 className="text-base font-semibold [overflow-wrap:anywhere]">{exerciseName}</h2>
+            <h2 className="text-body font-semibold [overflow-wrap:anywhere]">{exerciseName}</h2>
             <div className="mt-3 grid grid-cols-5 gap-2">
               <label className={labelClass}>
                 Serie
@@ -208,7 +208,7 @@ function TemplateEditor({ templateId, initial }: { templateId?: string; initial:
               </label>
             </div>
             {programmed && isFixedWork(slot) ? (
-              <p className="mt-2 text-[13px] text-muted">
+              <p className="mt-2 text-caption text-muted">
                 Stała liczba bez zapasu to praca stała: plan powtarza ją bez progresji. Podaj
                 zapas albo zakres, żeby ćwiczenie było programowane.
               </p>
@@ -248,7 +248,7 @@ function TemplateEditor({ templateId, initial }: { templateId?: string; initial:
         Dodaj ćwiczenie
       </Button>
       {error ? (
-        <p role="alert" className="text-base text-danger">
+        <p role="alert" className="text-body text-danger">
           {error}
         </p>
       ) : null}
@@ -256,19 +256,19 @@ function TemplateEditor({ templateId, initial }: { templateId?: string; initial:
       {templateId ? (
         confirmDelete ? (
           <Button
-            variant="secondary"
+            variant="danger"
             onClick={() => void deleteTemplate(templateId).then(() => navigate('/plan'))}
           >
             Tak, usuń trening z listy
           </Button>
         ) : (
-          <Button variant="secondary" onClick={() => setConfirmDelete(true)}>
+          <Button variant="danger" onClick={() => setConfirmDelete(true)}>
             Usuń trening z listy
           </Button>
         )
       ) : null}
       {templateId ? (
-        <p className="text-[13px] text-muted">
+        <p className="text-caption text-muted">
           Usunięcie z listy nie kasuje wpisanych już treningów; historia zostaje.
         </p>
       ) : null}

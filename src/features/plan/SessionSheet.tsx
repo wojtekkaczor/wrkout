@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { moveSession, restoreSession, skipSession, startWorkout } from '@/data'
 import { addDays, weekdayOf, type BlockWeek, type WeekSession } from '@/engine'
-import { Button, Sheet, formatDay, formatDayLong } from '@/ui'
+import { Button, Sheet, buttonClass, formatDay, formatDayLong } from '@/ui'
 import { WEEKDAY_SHORT, sessionStatusLabel } from './labels'
 import { PrescriptionList } from './PrescriptionList'
 import type { Plan } from './usePlan'
@@ -14,8 +14,7 @@ type SessionSheetProps = {
   onClose: () => void
 }
 
-const linkClass =
-  'flex min-h-12 items-center justify-center rounded-xl border border-border bg-surface-2 px-4 text-base font-semibold'
+const linkClass = buttonClass('secondary')
 
 /**
  * One session of the plan: what the engine prescribes and what can be done
@@ -58,7 +57,7 @@ export function SessionSheet({ plan, week, session, onClose }: SessionSheetProps
 
   return (
     <Sheet title={name} onClose={onClose}>
-      <p className="-mt-2 text-[13px] text-muted">
+      <p className="-mt-2 text-caption text-muted">
         {formatDayLong(session.date)} · {sessionStatusLabel(session, plan.day)}
         {session.skipReason ? ` (${session.skipReason})` : ''}
       </p>
@@ -71,7 +70,7 @@ export function SessionSheet({ plan, week, session, onClose }: SessionSheetProps
             reasons
           />
           {current ? null : (
-            <p className="text-[13px] text-muted">
+            <p className="text-caption text-muted">
               Wartości przewidywane: recepta powstaje przy otwarciu treningu, z najnowszych
               wyników.
             </p>
@@ -89,7 +88,7 @@ export function SessionSheet({ plan, week, session, onClose }: SessionSheetProps
           {session.status === 'in_progress' && session.logId ? (
             <Link
               to={`/trening/${encodeURIComponent(session.logId)}`}
-              className="flex min-h-12 items-center justify-center rounded-xl bg-accent px-4 text-base font-semibold text-accent-contrast"
+              className={buttonClass('primary')}
             >
               Kontynuuj
             </Link>
@@ -133,7 +132,7 @@ export function SessionSheet({ plan, week, session, onClose }: SessionSheetProps
 
       {mode === 'move' ? (
         <>
-          <p className="text-[13px] text-muted">Na który dzień tego tygodnia?</p>
+          <p className="text-caption text-muted">Na który dzień tego tygodnia?</p>
           <div className="grid grid-cols-4 gap-2">
             {targets.map((date) => (
               <button
@@ -142,7 +141,7 @@ export function SessionSheet({ plan, week, session, onClose }: SessionSheetProps
                 disabled={busy}
                 aria-label={formatDayLong(date)}
                 onClick={() => void act(moveSession(week.start, session.templateId, date))}
-                className="min-h-12 rounded-xl border border-border bg-surface-2 text-base disabled:opacity-50"
+                className="min-h-12 rounded-xl bg-surface-2 text-body disabled:opacity-50"
               >
                 {WEEKDAY_SHORT[weekdayOf(date)]}
               </button>
@@ -156,14 +155,14 @@ export function SessionSheet({ plan, week, session, onClose }: SessionSheetProps
 
       {mode === 'skip' ? (
         <>
-          <label className="flex flex-col gap-1 text-[13px] text-muted">
+          <label className="flex flex-col gap-1 text-caption text-muted">
             Powód (opcjonalnie)
             <input
               type="text"
               value={reason}
               maxLength={200}
               onChange={(event) => setReason(event.target.value)}
-              className="min-h-12 rounded-xl border border-border bg-bg px-3 text-base text-text"
+              className="min-h-12 rounded-xl border border-border bg-bg px-3 text-body text-text"
             />
           </label>
           <Button

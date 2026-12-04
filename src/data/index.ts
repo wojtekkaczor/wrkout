@@ -42,6 +42,7 @@ export {
 export { getStorageStatus, requestPersistentStorage, type StorageStatus } from './persistence'
 export {
   activeBlock,
+  adoptGeneratedPlan,
   disableProgramming,
   loadProfile,
   moveSession,

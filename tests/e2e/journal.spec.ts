@@ -271,7 +271,7 @@ test('removes a session from "Moje treningi" without touching the history', asyn
   await page.getByRole('button', { name: 'Usuń trening z listy' }).click()
   await page.getByRole('button', { name: 'Tak, usuń trening z listy' }).click()
 
-  await expect(page.getByText('Brak treningów')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Zbudujmy Twój plan' })).toBeVisible()
   await page.goto('/postepy?widok=historia')
   await expect(page.getByText('Wpisy (6)')).toBeVisible()
 })

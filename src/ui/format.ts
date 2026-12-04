@@ -73,12 +73,19 @@ export function formatDistance(metres: number): string {
  * Polish plural: `plural(1, FORMS)` → `1 seria`, 2–4 → `serie`, 5+ → `serii`
  * (and 12–14 → `serii`). Forms are given as [one, few, many].
  */
-export function plural(count: number, forms: readonly [string, string, string]): string {
+/** The Polish noun form that goes with a count: 1 trening, 2 treningi, 5 treningów. */
+export function pluralForm(count: number, forms: readonly [string, string, string]): string {
   const lastTwo = Math.abs(count) % 100
   const last = lastTwo % 10
-  const form =
-    count === 1 ? forms[0] : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? forms[1] : forms[2]
-  return `${count} ${form}`
+  return count === 1
+    ? forms[0]
+    : last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)
+      ? forms[1]
+      : forms[2]
+}
+
+export function plural(count: number, forms: readonly [string, string, string]): string {
+  return `${count} ${pluralForm(count, forms)}`
 }
 
 export const EXERCISES_FORMS = ['ćwiczenie', 'ćwiczenia', 'ćwiczeń'] as const

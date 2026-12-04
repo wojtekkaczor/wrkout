@@ -73,8 +73,20 @@ export function ExerciseScreen() {
 
   return (
     <Screen title={exercise?.name ?? 'Ćwiczenie'} subtitle={traits.join(' · ')} back={back}>
+      {metric && series.length > 0 ? (
+        <div className="-mb-3">
+          <p className="tabular text-hero">{formatMetric(metric, series.at(-1)?.value ?? 0)}</p>
+          <p className="text-sub text-muted">
+            {METRIC_TITLES[metric]}, ostatni trening
+            {series.length > 1
+              ? ` · na początku ${formatMetric(metric, series[0]?.value ?? 0)}`
+              : ''}
+          </p>
+        </div>
+      ) : null}
+
       {metric && series.length > 1 ? (
-        <Card title={METRIC_TITLES[metric]}>
+        <Card>
           <LineChart
             points={series.map((point) => ({ label: formatDay(point.date), value: point.value }))}
             formatValue={(value) => formatMetric(metric, value)}
@@ -85,7 +97,7 @@ export function ExerciseScreen() {
 
       {exercise ? (
         <Card title="Notatka">
-          <p className={prefs?.note ? 'text-base [overflow-wrap:anywhere]' : 'text-muted'}>
+          <p className={prefs?.note ? 'text-body [overflow-wrap:anywhere]' : 'text-muted'}>
             {prefs?.note ?? 'Brak notatki.'}
           </p>
           <Button variant="secondary" className="mt-3 w-full" onClick={() => setEditing(true)}>
@@ -95,7 +107,7 @@ export function ExerciseScreen() {
       ) : null}
 
       <Card title="Rekordy">
-        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-base">
+        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1 text-body">
           {records.e1rm ? (
             <>
               <dt className="text-muted">Najlepszy e1RM</dt>
@@ -147,8 +159,8 @@ export function ExerciseScreen() {
             <li key={entry.logId}>
               <Link to={`/postepy/trening/${encodeURIComponent(entry.logId)}`} className="block py-2">
                 <span className="flex items-baseline justify-between gap-3">
-                  <span className="text-[13px] text-muted">{formatDay(entry.date)}</span>
-                  <span className="text-[13px] text-muted">
+                  <span className="text-caption text-muted">{formatDay(entry.date)}</span>
+                  <span className="text-caption text-muted">
                     {[
                       entry.rir !== undefined ? `zapas ${entry.rir}` : undefined,
                       entry.tempo ? `tempo ${entry.tempo}` : undefined,
@@ -157,7 +169,7 @@ export function ExerciseScreen() {
                       .join(' · ')}
                   </span>
                 </span>
-                <span className="tabular block text-base">{describeSets(entry.sets)}</span>
+                <span className="tabular block text-body">{describeSets(entry.sets)}</span>
               </Link>
             </li>
           ))}

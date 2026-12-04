@@ -110,6 +110,12 @@ Uwagi do zakresu:
 - Po zakończeniu sesji kolejna recepta wynika z tabeli decyzji i ma wyjaśnienie.
 - Nowy tydzień generuje się sam, także offline.
 
+**Uzupełnienie: start nowego użytkownika i wygląd**
+
+- Ekran startowy, wywiad (7 pytań) i generator planu z biblioteką około 70 ćwiczeń z rolami i wymaganym sprzętem ([03 §4](03-silnik-treningowy.md), [04 §3.14](04-ux-ui.md)).
+- Nowy system wizualny ([04 §6](04-ux-ui.md)): role typograficzne, listy grupowane zamiast stosu kart, jeden element dominujący na ekranie.
+- Gotowe, gdy nowy użytkownik dochodzi od pierwszego ekranu do pierwszej sesji z planu bez wchodzenia w ustawienia, a plan da się potem zmienić ręcznie.
+
 ### M3 · Bieganie i hybryda
 
 **Zakres**

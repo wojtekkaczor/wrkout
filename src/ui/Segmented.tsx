@@ -10,10 +10,14 @@ type SegmentedProps<T extends string> = {
   onChange: (value: T) => void
 }
 
-/** Single-choice control for a handful of options, e.g. the theme. */
+/**
+ * Single-choice control for a handful of options, e.g. the view of a screen.
+ * The chosen segment is lifted, not painted in the accent, so it does not
+ * compete with the screen's main action.
+ */
 export function Segmented<T extends string>({ label, options, value, onChange }: SegmentedProps<T>) {
   return (
-    <div role="radiogroup" aria-label={label} className="flex rounded-xl bg-surface-2 p-1">
+    <div role="radiogroup" aria-label={label} className="flex rounded-xl bg-surface p-1">
       {options.map((option) => {
         const selected = option.value === value
         return (
@@ -24,8 +28,8 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
             aria-checked={selected}
             onClick={() => onChange(option.value)}
             className={[
-              'min-h-12 flex-1 rounded-lg px-2 text-base',
-              selected ? 'bg-accent font-semibold text-accent-contrast' : 'text-muted',
+              'min-h-11 flex-1 rounded-lg px-2 text-sub transition-colors',
+              selected ? 'bg-surface-2 font-semibold text-text' : 'text-muted',
             ].join(' ')}
           >
             {option.label}

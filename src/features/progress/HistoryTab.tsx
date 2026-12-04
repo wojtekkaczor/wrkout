@@ -30,7 +30,7 @@ export function HistoryTab({ data }: { data: ProgressData }) {
   const addLink = (
     <Link
       to="/"
-      className="flex min-h-12 items-center justify-center rounded-xl border border-border bg-surface-2 px-4 text-base font-semibold"
+      className="flex min-h-12 items-center justify-center rounded-xl bg-surface-2 px-4 text-body font-semibold"
     >
       Dodaj trening lub bieg
     </Link>
@@ -64,10 +64,10 @@ export function HistoryTab({ data }: { data: ProgressData }) {
                   className="block min-h-12 py-2"
                 >
                   <span className="flex items-baseline justify-between gap-3">
-                    <span className="text-base font-semibold">{entry.log.data.title}</span>
-                    <span className="shrink-0 text-[13px] text-muted">{formatDay(entry.date)}</span>
+                    <span className="text-body font-semibold">{entry.log.data.title}</span>
+                    <span className="shrink-0 text-caption text-muted">{formatDay(entry.date)}</span>
                   </span>
-                  <span className="block text-[13px] text-muted">
+                  <span className="block text-caption text-muted">
                     {[
                       entry.log.data.context?.label,
                       plural(entry.log.data.exercises.length, EXERCISES_FORMS),

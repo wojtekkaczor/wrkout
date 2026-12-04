@@ -21,16 +21,16 @@ export function FinishSheet({ initialRpe, initialNote, onSave, onClose }: Finish
   return (
     <Sheet title="Raport z treningu" onClose={onClose}>
       <div className="flex flex-col gap-2">
-        <p className="text-[13px] text-muted">Jak ciężko było? (1 lekko, 10 maksymalnie)</p>
+        <p className="text-caption text-muted">Jak ciężko było? (1 lekko, 10 maksymalnie)</p>
         <ChoiceChips label="Wysiłek" choices={EFFORT} value={sessionRpe} onChange={setSessionRpe} />
       </div>
-      <label className="flex flex-col gap-1 text-[13px] text-muted">
+      <label className="flex flex-col gap-1 text-caption text-muted">
         Notatka (opcjonalnie)
         <textarea
           value={note}
           onChange={(event) => setNote(event.target.value)}
           rows={3}
-          className="w-full rounded-xl border border-border bg-bg p-3 text-base text-text"
+          className="w-full rounded-xl border border-border bg-bg p-3 text-body text-text"
         />
       </label>
       <Button onClick={() => onSave({ sessionRpe, note: note.trim() || undefined })}>Zapisz</Button>

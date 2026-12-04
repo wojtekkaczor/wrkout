@@ -27,6 +27,7 @@ test('uses the load step from the settings', async ({ page }) => {
 test('starts the report week on the day chosen in the settings', async ({ page }) => {
   await importBackup(page)
   await page.getByRole('radio', { name: 'Niedziela' }).click()
+  await expect(page.getByRole('radio', { name: 'Niedziela' })).toBeChecked()
 
   await page.goto('/postepy?widok=raporty')
 
@@ -92,7 +93,7 @@ test('reminds about a backup until one is made', async ({ page }) => {
   await page.getByRole('link', { name: 'Dziś', exact: true }).click()
   await expect(page.getByText('Zrób kopię danych')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Przejdź do kopii w Profilu' }).click()
+  await page.getByRole('link', { name: /Zrób kopię danych/ }).click()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Eksportuj kopię' }).click()
   await download
@@ -123,9 +124,9 @@ test('marks the records set in a workout', async ({ page }) => {
 
 test('adds a ready-made set of sessions and logs from it', async ({ page }) => {
   await page.goto('/plan')
-  await expect(page.getByText('Brak treningów')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Zbudujmy Twój plan' })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Dodaj gotowy zestaw' }).click()
+  await page.getByRole('button', { name: /Dodaj gotowy zestaw/ }).click()
   await page.getByRole('button', { name: /Całe ciało A \/ B/ }).click()
 
   await expect(page.getByRole('link', { name: /Całe ciało A/ })).toContainText('7 ćwiczeń · 17 serii')

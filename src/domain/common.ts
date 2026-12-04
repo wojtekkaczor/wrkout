@@ -29,6 +29,47 @@ export const LEVELS = ['beginner', 'intermediate', 'advanced'] as const
 export const levelSchema = z.enum(LEVELS)
 export type Level = z.infer<typeof levelSchema>
 
+/** What a training plan is mainly for; sets rep ranges and weekly volume. */
+export const GOALS = ['physique', 'strength', 'fitness'] as const
+export const goalSchema = z.enum(GOALS)
+export type Goal = z.infer<typeof goalSchema>
+
+/**
+ * What the user can train with. `gym` covers everything; the other two
+ * describe a home setup, on top of bodyweight work.
+ */
+export const EQUIPMENT = ['gym', 'dumbbells', 'pullup_bar'] as const
+export const equipmentSchema = z.enum(EQUIPMENT)
+export type Equipment = z.infer<typeof equipmentSchema>
+
+/** The movement or muscle a slot of a session is there for. */
+export const SLOT_ROLES = [
+  'push_horizontal',
+  'push_vertical',
+  'pull_horizontal',
+  'pull_vertical',
+  'squat',
+  'hinge',
+  'single_leg',
+  'iso_delts_side',
+  'iso_delts_rear',
+  'iso_biceps',
+  'iso_triceps',
+  'iso_quads',
+  'iso_hamstrings',
+  'iso_glutes',
+  'iso_calves',
+  'iso_abs',
+  'iso_chest',
+  'iso_back',
+] as const
+export const slotRoleSchema = z.enum(SLOT_ROLES)
+export type SlotRole = z.infer<typeof slotRoleSchema>
+
+export const SESSION_FOCUSES = ['upper', 'lower', 'full', 'push', 'pull', 'legs'] as const
+export const sessionFocusSchema = z.enum(SESSION_FOCUSES)
+export type SessionFocus = z.infer<typeof sessionFocusSchema>
+
 export const rirSchema = z.number().int().min(0).max(10)
 export const rpeSchema = z.number().min(1).max(10)
 

@@ -79,9 +79,7 @@ type SlotRole =
   | 'iso_delts_side' | 'iso_delts_rear' | 'iso_biceps' | 'iso_triceps'
   | 'iso_quads' | 'iso_hamstrings' | 'iso_glutes' | 'iso_calves' | 'iso_abs' | 'iso_chest' | 'iso_back'
 
-type Equipment =
-  | 'barbell' | 'dumbbell' | 'machine' | 'cable' | 'smith'
-  | 'bodyweight' | 'kettlebell' | 'band' | 'bench' | 'rack' | 'pullup_bar'
+type Equipment = 'gym' | 'dumbbells' | 'pullup_bar'   // siłownia obejmuje wszystko; pozostałe opisują trening w domu
 
 type BodyArea = 'shoulder' | 'elbow' | 'wrist' | 'low_back' | 'hip' | 'knee' | 'ankle'
 
@@ -95,7 +93,18 @@ type Source = 'engine' | 'user' | 'ai'
 
 ### 4.1 Profil i ustawienia
 
-W M2 profil zawiera tylko `strengthLevel`. Pozostałe pola dochodzą razem z częścią biegową kreatora (M3).
+Od M2 profil przechowuje odpowiedzi z wywiadu startowego: `strengthLevel`, `goal`, `priorityMuscles`, `equipment`, `maxSessionMin`, `runsPerWeek`. Poza stażem wszystkie są opcjonalne, bo użytkownik z własnymi treningami nie przechodzi wywiadu. Dni treningowe zapisuje blok. Pozostałe pola poniżej dochodzą z częścią biegową (M3).
+
+```ts
+type ProfileM2 = {
+  strengthLevel: Level
+  goal?: 'physique' | 'strength' | 'fitness'
+  priorityMuscles: MuscleGroup[]         // maks. 3
+  equipment?: Equipment[]                // 'gym' | 'dumbbells' | 'pullup_bar'; pusta lista = sama masa ciała
+  maxSessionMin?: number
+  runsPerWeek?: number
+}
+```
 
 ```ts
 type Profile = {
@@ -177,7 +186,8 @@ type WorkoutTemplate = {
   order: number
   focus?: SessionFocus
   slots: Slot[]
-  archived?: boolean
+  archived?: boolean                     // ukryty na listach; historia zachowuje jego nazwę
+  source?: Source                        // 'engine' dla sesji ułożonej przez generator planu
 }
 
 /**

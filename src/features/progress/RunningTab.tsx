@@ -24,7 +24,7 @@ export function RunSummaryLine({ run }: { run: RunLog }) {
     run.avgHr ? `tętno ${formatNumber(run.avgHr, 0)}` : undefined,
     run.rpe !== undefined ? `RPE ${formatNumber(run.rpe)}` : undefined,
   ].filter(Boolean)
-  return <span className="tabular block text-base">{parts.length > 0 ? parts.join(' · ') : '–'}</span>
+  return <span className="tabular block text-body">{parts.length > 0 ? parts.join(' · ') : '–'}</span>
 }
 
 export function RunEntry({ run }: { run: Doc<RunLog> }) {
@@ -32,16 +32,16 @@ export function RunEntry({ run }: { run: Doc<RunLog> }) {
   return (
     <div className="py-2">
       <span className="flex items-baseline justify-between gap-3">
-        <span className="text-base font-semibold">{runTitle(data)}</span>
-        <span className="shrink-0 text-[13px] text-muted">{formatDay(data.date)}</span>
+        <span className="text-body font-semibold">{runTitle(data)}</span>
+        <span className="shrink-0 text-caption text-muted">{formatDay(data.date)}</span>
       </span>
       <RunSummaryLine run={data} />
-      {data.planned ? <p className="text-[13px] text-muted">Plan: {data.planned}</p> : null}
-      {data.note ? <p className="text-[13px] text-muted">Notatka: {data.note}</p> : null}
+      {data.planned ? <p className="text-caption text-muted">Plan: {data.planned}</p> : null}
+      {data.note ? <p className="text-caption text-muted">Notatka: {data.note}</p> : null}
       <span className="flex gap-4">
         <Link
           to={`/bieg/${encodeURIComponent(run.id)}`}
-          className="inline-flex min-h-12 items-center text-[13px] text-accent"
+          className="inline-flex min-h-12 items-center text-caption text-accent"
         >
           Edytuj
         </Link>
@@ -50,7 +50,7 @@ export function RunEntry({ run }: { run: Doc<RunLog> }) {
             href={data.url}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex min-h-12 items-center text-[13px] text-accent"
+            className="inline-flex min-h-12 items-center text-caption text-accent"
           >
             Otwórz aktywność
           </a>
@@ -94,18 +94,18 @@ export function RunningTab({ data }: { data: ProgressData }) {
       <Card title="Łącznie">
         <dl className="grid grid-cols-3 gap-2 text-center">
           <div>
-            <dd className="tabular text-xl font-semibold">{totals.runs}</dd>
-            <dt className="text-[13px] text-muted">biegów</dt>
+            <dd className="tabular text-headline font-semibold">{totals.runs}</dd>
+            <dt className="text-caption text-muted">biegów</dt>
           </div>
           <div>
-            <dd className="tabular text-xl font-semibold">{formatNumber(totals.distanceM / 1000, 0)}</dd>
-            <dt className="text-[13px] text-muted">km</dt>
+            <dd className="tabular text-headline font-semibold">{formatNumber(totals.distanceM / 1000, 0)}</dd>
+            <dt className="text-caption text-muted">km</dt>
           </div>
           <div>
-            <dd className="tabular text-xl font-semibold">
+            <dd className="tabular text-headline font-semibold">
               {totals.averagePace ? formatDuration(totals.averagePace) : '–'}
             </dd>
-            <dt className="text-[13px] text-muted">śr. tempo /km</dt>
+            <dt className="text-caption text-muted">śr. tempo /km</dt>
           </div>
         </dl>
       </Card>

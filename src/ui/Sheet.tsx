@@ -33,10 +33,11 @@ export function Sheet({ title, onClose, children }: SheetProps) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative max-h-[88%] overflow-y-auto rounded-t-2xl border-t border-border bg-surface px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4"
+        className="relative max-h-[88%] overflow-y-auto rounded-t-3xl bg-surface px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-2"
       >
+        <div aria-hidden className="mx-auto mb-3 h-1 w-9 rounded-full bg-surface-2" />
         <div className="mx-auto flex max-w-xl flex-col gap-4">
-          <h2 className="text-base font-semibold [overflow-wrap:anywhere]">{title}</h2>
+          <h2 className="text-headline [overflow-wrap:anywhere]">{title}</h2>
           {children}
         </div>
       </div>

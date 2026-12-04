@@ -65,6 +65,18 @@ Gdy slot ma własny docelowy RIR, jest on RIR-em ostatniego tygodnia pracy. Blok
 
 ## 4. Siła: szkielet
 
+Szkielet tygodnia powstaje z odpowiedzi w wywiadzie startowym ([04 §3.14](04-ux-ui.md#314-start-i-wywiad)). Generator jest czystą funkcją: te same odpowiedzi zawsze dają ten sam plan. Nie zgaduje ciężarów; pierwsze wykonanie każdego ćwiczenia to kalibracja (§5.4).
+
+| Odpowiedź | Na co wpływa |
+|---|---|
+| Cel (sylwetka / siła / ogólna forma) | Zakresy powtórzeń; przy ogólnej formie także niższy cel objętości |
+| Staż | Liczba serii na ćwiczenie i cel objętości tygodniowej (§4.3); RIR końca bloku (§3) |
+| Dni treningów siłowych (2–6) | Podział tygodnia (§4.1) i dni sesji |
+| Czas na trening | Limit, do którego sesja jest przycinana (§4.5) |
+| Sprzęt (siłownia / hantle / drążek / tylko masa ciała) | Pula ćwiczeń (§4.2) |
+| Partie priorytetowe (0–3) | Wyższy cel objętości tych partii; przy przycinaniu są oszczędzane |
+| Biegi w tygodniu | Mniej serii na nogi (§4.4) |
+
 ### 4.1 Podział tygodnia
 
 | Sesji siłowych / tydz. | Domyślny podział |
@@ -89,6 +101,14 @@ Dobór ćwiczenia do slotu, w kolejności:
 4. różne ćwiczenia w sesjach A i B dla tej samej roli,
 5. ćwiczenie z poprzedniego bloku, jeśli robiło postęp,
 6. kolejność domyślna z biblioteki.
+
+Punkty 1, 3 i 5 dotyczą kolejnych bloków i zgłoszonych ograniczeń (M3). Przy pierwszym planie generator stosuje punkty 2, 4 i 6 w ten sposób:
+
+- **Sprzęt.** Każde ćwiczenie z biblioteki wymaga siłowni, hantli, drążka albo niczego. Siłownia obejmuje wszystko; w domu liczy się to, co użytkownik zaznaczył.
+- **Kolejność.** W obrębie roli biblioteka jest ułożona od ćwiczeń ze sztangą i maszyn, przez hantle, do masy ciała. Generator bierze pierwsze dostępne, a przy każdym kolejnym wystąpieniu roli w tygodniu następne. Żadne ćwiczenie nie powtarza się w jednej sesji.
+- **Ćwiczenia główne wybierają pierwsze.** Najpierw obsadzane są sloty główne w całym tygodniu, potem reszta. Dzięki temu „Góra A” prowadzi wyciskanie na ławce, a „Góra B” wyciskanie nad głowę.
+- **Brak ćwiczenia dla roli.** Generator sięga po rolę zastępczą dla tych samych partii (np. izolacja bicepsa → ciągnięcie pionowe, izolacja dwugłowych → zgięcie w biodrze). Gdy i tam nic nie ma, slot wypada.
+- **Zakres.** Wynika z celu i rangi slotu: sylwetka 6–10 / 8–12 / 10–15, siła 4–6 / 6–10 / 10–15, ogólna forma 8–12 / 10–15 / 12–15 (główne / pomocnicze / akcesoryjne). Barki bok i tył oraz łydki mają 12–20, ćwiczenia na czas 30–60 s. Slot główny obsadzony ćwiczeniem, które nie jest bojem głównym (np. ściąganie drążka), dostaje zakres pomocniczy.
 
 Przykład szablonu „Góra A” (4 sesje / tydz.):
 
@@ -117,6 +137,16 @@ Liczona w seriach roboczych na partię. Seria liczy się jako 1 dla partii głó
 
 Partie: klatka, plecy, barki, biceps, triceps, czworogłowe, dwugłowe, pośladki, łydki, brzuch.
 
+Serie na ćwiczenie przed wyrównaniem:
+
+| Ranga slotu | Początkujący | Średnio zaaw. | Zaawansowany |
+|---|---|---|---|
+| Główne | 3 | 3 | 4 |
+| Pomocnicze | 2 | 3 | 3 |
+| Akcesoryjne | 2 | 2 | 3 |
+
+Wyrównanie do celu jest ostrożne, żeby plan wyglądał jak ułożony przez trenera, a nie przez arkusz: partii poniżej celu generator dokłada po jednej serii, najpierw w ćwiczeniach akcesoryjnych i pomocniczych, najwyżej o 1 serię na ćwiczenie (o 2 dla partii priorytetowej; tylko tam rośnie też ćwiczenie główne). Serie są zdejmowane wyłącznie powyżej maksimum z tabeli i z nóg biegacza (§4.4), nigdy z ćwiczenia głównego. Każde ćwiczenie ma 2–5 serii. Cel objętości przy ogólnej formie to średnia z minimum i startu.
+
 ### 4.4 Korekta nóg pod bieganie
 
 Objętość nóg jest skalowana obciążeniem biegowym, żeby nie kumulować zmęczenia.
@@ -135,7 +165,16 @@ Wynik nigdy nie spada poniżej minimum z tabeli 4.3. Przy priorytecie biegowym >
 
 Przerwy przyjmowane do szacunku: wielostawowe główne 180 s, wielostawowe pomocnicze 150 s, izolowane 90 s. Aplikacja ich nie odmierza; służą wyłącznie do oszacowania czasu sesji.
 
-Gdy czas przekracza limit użytkownika, generator usuwa serie od końca listy (najpierw izolowane partii niepriorytetowych), aż zmieści się w limicie, nie schodząc poniżej minimum objętości.
+Gdy czas przekracza limit użytkownika, generator skraca sesję od końca listy, w tej kolejności, aż zmieści się w limicie:
+
+1. serie ćwiczeń akcesoryjnych partii niepriorytetowych (do 2),
+2. serie ponad trzy w ćwiczeniach głównych i pomocniczych,
+3. całe ćwiczenia akcesoryjne partii niepriorytetowych (zostają co najmniej 4 ćwiczenia),
+4. serie ćwiczeń pomocniczych (do 2),
+5. pozostałe ćwiczenia akcesoryjne, potem pomocnicze (zostają co najmniej 3 ćwiczenia),
+6. na końcu serie ćwiczenia głównego.
+
+Skrócona sesja jest oznaczona, a podsumowanie planu mówi o tym wprost.
 
 ## 5. Siła: progresja
 
@@ -535,6 +574,7 @@ Wszystkie stałe są w jednym miejscu (`engine/config.ts`).
 | Skoki | sztanga 2,5; hantle 2; maszyna 5; masa ciała 2,5; ćwiczenie bez określonego sprzętu 2,5 |
 | Szacowanie czasu sesji | 40 s na serię; przerwy przyjmowane do szacunku 180 / 150 / 90 s |
 | Objętość | tabela §4.3, mnożniki nóg §4.4 |
+| Generator szkieletu | serie bazowe na ćwiczenie, zakresy według celu, krok wyrównania (1 seria, 2 dla priorytetu), granice 2–5 serii, kolejność przycinania do czasu |
 | Bieg: tempa | procenty VDOT z §6.2, szerokość zakresu ± 5 s/km |
 | Bieg: objętość | wzrost 7%, deload 75%, udziały §6.3, sufity §6.5, limit biegu długiego 150 min i + 2 km |
 | Bieg: forma | krok ± 0,5, limit ± 1 na 3 tygodnie, maks. skok z aktywności + 2 |

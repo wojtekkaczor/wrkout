@@ -1,9 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { plannedSessionId, type WorkoutLog } from '@/domain'
+import { generatePlan } from '@/engine'
 import { db } from './db'
 import { deleteTemplate, startWorkout } from './journal'
 import {
   activeBlock,
+  adoptGeneratedPlan,
   disableProgramming,
   loadProfile,
   moveSession,
@@ -263,5 +265,75 @@ describe('starting a workout', () => {
     )?.data
     expect(earlier?.plannedSessionId).toBeUndefined()
     expect(earlier?.exercises[0]?.sets.map((set) => set.reps)).toEqual([8, 8, 7])
+  })
+})
+
+describe('a plan built from the interview', () => {
+  const answers = {
+    goal: 'physique' as const,
+    level: 'advanced' as const,
+    days: [1, 3, 5] as (1 | 3 | 5)[],
+    sessionMinutes: 60,
+    equipment: ['dumbbells' as const],
+    priority: ['shoulders' as const],
+    runsPerWeek: 3,
+  }
+
+  it('adds its sessions to "Moje treningi", stores the answers and starts a block', async () => {
+    const generated = generatePlan(answers)
+    await adoptGeneratedPlan({ answers, plan: generated }, '2026-01-07')
+
+    const templates = (await repos.workoutTemplates.list()).filter(
+      (template) => template.data.source === 'engine',
+    )
+    expect(templates.map((template) => template.data.name).sort()).toEqual(['Całe ciało', 'Dół', 'Góra'])
+    const upper = templates.find((template) => template.data.name === 'Góra')
+    expect(upper?.data).toMatchObject({ focus: 'upper', order: 3 })
+    expect(upper?.data.slots[0]).toMatchObject({ role: 'push_horizontal', tier: 'main' })
+    expect(new Set(upper?.data.slots.map((slot) => slot.id)).size).toBe(upper?.data.slots.length)
+    // The catalogue exercises it uses are now ordinary exercise documents.
+    for (const slot of upper?.data.slots ?? []) {
+      expect(await repos.exercises.get(slot.exerciseId), slot.exerciseId).toBeDefined()
+    }
+
+    expect(await loadProfile()).toEqual({
+      strengthLevel: 'advanced',
+      goal: 'physique',
+      priorityMuscles: ['shoulders'],
+      equipment: ['dumbbells'],
+      maxSessionMin: 60,
+      runsPerWeek: 3,
+    })
+    const block = await activeBlock()
+    expect(block?.data).toMatchObject({ index: 1, startDate: MONDAY, source: 'engine', status: 'active' })
+    expect(block?.data.sessions.map((session) => session.day)).toEqual([1, 3, 5])
+    expect(new Set(block?.data.sessions.map((session) => session.templateId))).toEqual(
+      new Set(templates.map((template) => template.id)),
+    )
+  })
+
+  it('replaces an earlier generated plan and keeps the user’s own workouts', async () => {
+    await adoptGeneratedPlan({ answers, plan: generatePlan(answers) }, '2026-01-07', 1000)
+    const four = { ...answers, days: [1, 2, 4, 5] as (1 | 2 | 4 | 5)[] }
+    await adoptGeneratedPlan(
+      { answers: four, plan: generatePlan(four), startNextWeek: true },
+      '2026-01-20',
+      2000,
+    )
+
+    const templates = await repos.workoutTemplates.list()
+    const live = templates.filter((template) => !template.data.archived)
+    expect(live.filter((template) => template.data.source === 'engine').map((t) => t.data.name).sort()).toEqual(
+      ['Dół A', 'Dół B', 'Góra A', 'Góra B'],
+    )
+    expect(live.filter((template) => !template.data.source)).toHaveLength(3)
+    expect(templates.filter((template) => template.data.archived)).toHaveLength(3)
+
+    const blocks = await repos.blocks.list()
+    expect(blocks.map((block) => [block.id, block.data.status, block.data.index]).sort()).toEqual([
+      ['block:2026-01-05', 'done', 1],
+      ['block:2026-01-26', 'active', 2],
+    ])
+    expect((await activeBlock())?.data.sessions).toHaveLength(4)
   })
 })

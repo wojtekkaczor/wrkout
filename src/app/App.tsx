@@ -10,6 +10,7 @@ import { ProgressScreen } from '@/features/progress/ProgressScreen'
 import { WorkoutScreen } from '@/features/progress/WorkoutScreen'
 import { RunFormScreen } from '@/features/run/RunFormScreen'
 import { SessionScreen } from '@/features/session/SessionScreen'
+import { StartScreen } from '@/features/start/StartScreen'
 import { TodayScreen } from '@/features/today/TodayScreen'
 import { PlanIcon, ProfileIcon, ProgressIcon, TabBar, TodayIcon, type TabItem } from '@/ui'
 import { applyTheme } from './theme'
@@ -25,8 +26,8 @@ function tabs(programmed: boolean): TabItem[] {
   ]
 }
 
-/** Logging a workout or a run takes the whole screen, without the tab bar. */
-const FOCUSED_ROUTE = /^\/(trening|bieg)\//
+/** Logging a workout or a run, and the starting interview, take the whole screen. */
+const FOCUSED_ROUTE = /^\/(trening\/|bieg\/|start$)/
 
 function Shell() {
   const { pathname } = useLocation()
@@ -36,6 +37,7 @@ function Shell() {
       <main className="min-h-0 flex-1 overflow-y-auto">
         <Routes>
           <Route path="/" element={<TodayScreen />} />
+          <Route path="/start" element={<StartScreen />} />
           <Route path="/trening/:logId" element={<SessionScreen />} />
           <Route path="/bieg/nowy" element={<RunFormScreen />} />
           <Route path="/bieg/:runId" element={<RunFormScreen />} />

@@ -13,7 +13,7 @@ type PrescriptionListProps = {
 /** The exercises of a session with the numbers the engine prescribes. */
 export function PrescriptionList({ items, exercises, reasons = false }: PrescriptionListProps) {
   if (items.length === 0) {
-    return <p className="text-[13px] text-muted">Ten trening nie ma jeszcze ćwiczeń.</p>
+    return <p className="text-caption text-muted">Ten trening nie ma jeszcze ćwiczeń.</p>
   }
   return (
     <ul className="flex flex-col gap-2">
@@ -26,16 +26,16 @@ export function PrescriptionList({ items, exercises, reasons = false }: Prescrip
         return (
           <li key={slot.id}>
             <p className="flex items-baseline justify-between gap-3">
-              <span className="min-w-0 text-base [overflow-wrap:anywhere]">
+              <span className="min-w-0 text-body [overflow-wrap:anywhere]">
                 {exercise?.name ?? 'Nieznane ćwiczenie'}
               </span>
-              <span className="tabular shrink-0 text-[13px] text-muted">
+              <span className="tabular shrink-0 text-caption text-muted">
                 {calibrating ? 'dobierz ciężar · ' : ''}
                 {describeSets(logged.sets)}
                 {prescription.targetRir !== undefined ? ` · zapas ${prescription.targetRir}` : ''}
               </span>
             </p>
-            {why ? <p className="text-[13px] text-muted [overflow-wrap:anywhere]">{why}</p> : null}
+            {why ? <p className="text-caption text-muted [overflow-wrap:anywhere]">{why}</p> : null}
           </li>
         )
       })}

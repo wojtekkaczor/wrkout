@@ -28,9 +28,9 @@ function describeDelta(current: number, previous: number, unit = ''): string {
 function Stat({ value, label, delta }: { value: string; label: string; delta?: string }) {
   return (
     <div>
-      <dd className="tabular text-xl font-semibold">{value}</dd>
-      <dt className="text-[13px] text-muted">{label}</dt>
-      {delta ? <p className="text-[13px] text-muted">{delta}</p> : null}
+      <dd className="tabular text-headline font-semibold">{value}</dd>
+      <dt className="text-caption text-muted">{label}</dt>
+      {delta ? <p className="text-caption text-muted">{delta}</p> : null}
     </div>
   )
 }
@@ -47,7 +47,7 @@ function MuscleSets({ report }: { report: WeekReport }) {
   return (
     <ul className="flex flex-col gap-2">
       {rows.map(({ muscle, sets }) => (
-        <li key={muscle} className="grid grid-cols-[7rem_1fr_2.5rem] items-center gap-2 text-base">
+        <li key={muscle} className="grid grid-cols-[7rem_1fr_2.5rem] items-center gap-2 text-body">
           <span>{MUSCLE_LABELS[muscle]}</span>
           <span className="h-2 rounded-full bg-surface-2">
             <span
@@ -107,11 +107,11 @@ export function ReportsTab({ data }: { data: ProgressData }) {
           aria-label="Starszy tydzień"
           disabled={!older}
           onClick={() => setSelected(older)}
-          className="min-h-12 min-w-12 rounded-xl bg-surface-2 text-xl disabled:opacity-40"
+          className="min-h-12 min-w-12 rounded-xl bg-surface-2 text-headline disabled:opacity-40"
         >
           ‹
         </button>
-        <h2 className="text-base font-semibold">
+        <h2 className="text-body font-semibold">
           {formatDayRange(report.weekStart, report.weekEnd)}
         </h2>
         <button
@@ -119,7 +119,7 @@ export function ReportsTab({ data }: { data: ProgressData }) {
           aria-label="Nowszy tydzień"
           disabled={!newer}
           onClick={() => setSelected(newer)}
-          className="min-h-12 min-w-12 rounded-xl bg-surface-2 text-xl disabled:opacity-40"
+          className="min-h-12 min-w-12 rounded-xl bg-surface-2 text-headline disabled:opacity-40"
         >
           ›
         </button>
@@ -155,7 +155,7 @@ export function ReportsTab({ data }: { data: ProgressData }) {
           <Stat value={pace ? formatPace(pace) : '–'} label="śr. tempo" />
         </dl>
         {report.otherCardioSec > 0 ? (
-          <p className="mt-2 text-[13px] text-muted">
+          <p className="mt-2 text-caption text-muted">
             Inne cardio: {formatDuration(report.otherCardioSec)}
           </p>
         ) : null}
@@ -172,10 +172,10 @@ export function ReportsTab({ data }: { data: ProgressData }) {
                   to={`/postepy/cwiczenie/${encodeURIComponent(record.exerciseId)}`}
                   className="flex min-h-12 items-center justify-between gap-3 py-1"
                 >
-                  <span className="min-w-0 text-base [overflow-wrap:anywhere]">
+                  <span className="min-w-0 text-body [overflow-wrap:anywhere]">
                     {data.exercises.get(record.exerciseId)?.name ?? 'Ćwiczenie'}
                   </span>
-                  <span className="tabular shrink-0 text-right text-base">
+                  <span className="tabular shrink-0 text-right text-body">
                     {formatWeight(record.weightKg)}×{record.reps}
                     <span className="text-muted">
                       {' '}
@@ -188,7 +188,7 @@ export function ReportsTab({ data }: { data: ProgressData }) {
           </ul>
         )}
       </Card>
-      <p className="text-[13px] text-muted">Zmiany podane względem poprzedniego tygodnia.</p>
+      <p className="text-caption text-muted">Zmiany podane względem poprzedniego tygodnia.</p>
       <BodyWeightCard />
     </>
   )

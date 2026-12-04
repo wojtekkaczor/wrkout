@@ -16,8 +16,8 @@ const EFFORT = Array.from({ length: 10 }, (_, index) => ({
   label: String(index + 1),
 }))
 
-const inputClass = 'min-h-12 w-full rounded-xl border border-border bg-bg px-3 text-base text-text'
-const labelClass = 'flex flex-col gap-1 text-[13px] text-muted'
+const inputClass = 'min-h-12 w-full rounded-xl border border-border bg-bg px-3 text-body text-text'
+const labelClass = 'flex flex-col gap-1 text-caption text-muted'
 
 /** Manual entry of a run or other cardio session (FR-RUN-3). */
 export function RunFormScreen() {
@@ -174,7 +174,7 @@ function RunForm({ runId, initial }: { runId?: string; initial?: RunLog }) {
             </label>
           </div>
           <div className="flex flex-col gap-2">
-            <p className="text-[13px] text-muted">Wysiłek (RPE)</p>
+            <p className="text-caption text-muted">Wysiłek (RPE)</p>
             <ChoiceChips label="Wysiłek" choices={EFFORT} value={rpe} onChange={setRpe} />
           </div>
           <label className={labelClass}>
@@ -193,13 +193,13 @@ function RunForm({ runId, initial }: { runId?: string; initial?: RunLog }) {
               value={note}
               onChange={(event) => setNote(event.target.value)}
               rows={3}
-              className="w-full rounded-xl border border-border bg-bg p-3 text-base text-text"
+              className="w-full rounded-xl border border-border bg-bg p-3 text-body text-text"
             />
           </label>
         </div>
       </Card>
       {error ? (
-        <p role="alert" className="text-base text-danger">
+        <p role="alert" className="text-body text-danger">
           {error}
         </p>
       ) : null}

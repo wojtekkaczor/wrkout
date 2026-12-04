@@ -12,7 +12,7 @@ test('switches between the four tabs', async ({ page }) => {
   const nav = page.getByRole('navigation', { name: 'Główna nawigacja' })
 
   const tabs = [
-    ['Treningi', 'Moje treningi'],
+    ['Treningi', 'Treningi'],
     ['Postępy', 'Postępy'],
     ['Profil', 'Profil'],
     ['Dziś', 'Dziś'],

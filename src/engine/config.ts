@@ -43,6 +43,45 @@ export const ENGINE = {
     lowMinSetsToCut: 3,
     rirBonus: 1,
   },
+  /** Building a week of sessions from the starting interview (docs/03 §4). */
+  generator: {
+    minDays: 2,
+    maxDays: 6,
+    /** Sets per exercise before balancing, by experience. */
+    baseSets: {
+      beginner: { main: 3, supplementary: 2, accessory: 2 },
+      intermediate: { main: 3, supplementary: 3, accessory: 2 },
+      advanced: { main: 4, supplementary: 3, accessory: 3 },
+    },
+    maxSets: { main: 5, supplementary: 4, accessory: 4 },
+    minSets: 2,
+    /** How many sets balancing may add to one exercise; more for a priority muscle. */
+    addSets: 1,
+    addPrioritySets: 2,
+    ranges: {
+      physique: { main: [6, 10], supplementary: [8, 12], accessory: [10, 15] },
+      strength: { main: [4, 6], supplementary: [6, 10], accessory: [10, 15] },
+      fitness: { main: [8, 12], supplementary: [10, 15], accessory: [12, 15] },
+    },
+    /** Light isolation work that responds better to more reps. */
+    highRepRoles: ['iso_delts_side', 'iso_delts_rear', 'iso_calves'],
+    highRepRange: [12, 20],
+    timedRange: [30, 60],
+    /** Weekly work sets per muscle group; a secondary muscle counts for half a set. */
+    volume: {
+      beginner: { min: 4, start: 8, priority: 10, max: 14 },
+      intermediate: { min: 6, start: 10, priority: 14, max: 20 },
+      advanced: { min: 6, start: 12, priority: 16, max: 24 },
+    },
+    secondaryShare: 0.5,
+    legMuscles: ['quads', 'hamstrings', 'glutes', 'calves'],
+    /** Less leg volume the more the user runs. */
+    legFactorByRuns: [
+      { upToRuns: 2, factor: 1 },
+      { upToRuns: 3, factor: 0.85 },
+      { upToRuns: 99, factor: 0.7 },
+    ],
+  },
   /** Only for estimating how long a session takes; the app does not time rests. */
   sessionTime: {
     warmupSec: 300,

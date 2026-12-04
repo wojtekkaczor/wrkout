@@ -138,18 +138,18 @@ export function DataCard() {
         onChange={(event) => void onImport(event)}
       />
       {message ? (
-        <p role="status" className="mt-3 text-base">
+        <p role="status" className="mt-3 text-body">
           {message}
         </p>
       ) : null}
       {problems.length > 0 ? (
-        <ul className="mt-1 list-disc pl-5 text-[13px] text-muted">
+        <ul className="mt-1 list-disc pl-5 text-caption text-muted">
           {problems.map((problem) => (
             <li key={problem}>{problem}</li>
           ))}
         </ul>
       ) : null}
-      <p className="mt-3 text-[13px] text-muted">
+      <p className="mt-3 text-caption text-muted">
         Do czasu synchronizacji w chmurze jedyna kopia danych jest w tym telefonie, więc eksportuj
         ją co tydzień. Import scala dane: przy tym samym dokumencie zostaje nowsza wersja, więc ten
         sam plik można wczytać ponownie bez duplikatów.

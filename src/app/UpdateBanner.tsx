@@ -30,11 +30,11 @@ export function UpdateBanner() {
       role="status"
       className="flex items-center justify-between gap-3 border-t border-border bg-surface-2 px-4 py-2"
     >
-      <span className="text-base">Dostępna aktualizacja</span>
+      <span className="text-body">Dostępna aktualizacja</span>
       <button
         type="button"
         onClick={() => void updateServiceWorker(true)}
-        className="min-h-12 rounded-xl bg-accent px-4 text-base font-semibold text-accent-contrast"
+        className="min-h-12 rounded-xl bg-accent px-4 text-body font-semibold text-accent-contrast"
       >
         Odśwież
       </button>

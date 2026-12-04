@@ -1,4 +1,4 @@
-import { CATALOG_EXERCISES, STARTER_SETS } from '@/catalog'
+import { STARTER_SETS } from '@/catalog'
 import {
   bodyMetricId,
   exercisePrefsId,
@@ -13,6 +13,7 @@ import {
   type WorkoutTemplate,
 } from '@/domain'
 import { draftExercises } from '@/engine'
+import { ensureCatalogExercises } from './catalog'
 import { plannedWorkout, removeTemplateFromPlan } from './plan'
 import { repos } from './repos'
 
@@ -157,14 +158,9 @@ export async function addStarterSet(setId: string): Promise<number> {
     throw new Error(`Unknown starter set: ${setId}`)
   }
   const now = Date.now()
-  const needed = new Set(
+  await ensureCatalogExercises(
     starter.sessions.flatMap((session) => session.slots.map((slot) => `cat:${slot.exercise}`)),
   )
-  for (const { id, ...exercise } of CATALOG_EXERCISES) {
-    if (needed.has(id) && !(await repos.exercises.get(id))) {
-      await repos.exercises.put(id, exercise)
-    }
-  }
   const existing = await repos.workoutTemplates.list()
   let order = existing.reduce((highest, doc) => Math.max(highest, doc.data.order + 1), 0)
   for (const [sessionIndex, session] of starter.sessions.entries()) {

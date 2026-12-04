@@ -18,6 +18,7 @@ import { TIER_LABELS } from '@/features/exercises/labels'
 import {
   Button,
   Card,
+  CheckIcon,
   ChoiceChips,
   Screen,
   Sheet,
@@ -26,6 +27,7 @@ import {
   formatDayLong,
   formatKg,
   formatNumber,
+  formatWeight,
 } from '@/ui'
 import {
   addExercise,
@@ -59,7 +61,7 @@ type Panel =
   | { kind: 'menu' }
   | { kind: 'finish' }
 
-const cellClass = 'tabular min-h-14 rounded-xl bg-surface-2 px-2 text-xl font-semibold'
+const cellClass = 'tabular min-h-13 rounded-xl bg-surface-2 px-2 text-headline transition-colors'
 
 /**
  * Logging a workout, live between sets or afterwards: the same screen.
@@ -167,181 +169,226 @@ export function SessionScreen() {
       ].join(' · ')}
       back={finished ? { to: `/postepy/trening/${encodeURIComponent(logId)}`, label: 'Trening' } : back}
     >
+      <div className="sticky top-0 z-10 -mx-4 -my-3 bg-bg px-4 py-3">
+        <div
+          role="progressbar"
+          aria-label="Postęp treningu"
+          aria-valuemin={0}
+          aria-valuemax={progress.total}
+          aria-valuenow={progress.done}
+          className="h-1.5 overflow-hidden rounded-full bg-surface-2"
+        >
+          <div
+            className={[
+              'h-full rounded-full transition-[width] duration-200',
+              progress.total > 0 && progress.done === progress.total ? 'bg-success' : 'bg-accent',
+            ].join(' ')}
+            style={{ width: `${progress.total > 0 ? (progress.done / progress.total) * 100 : 0}%` }}
+          />
+        </div>
+      </div>
+
       {progress.done === 0 && progress.total > 0 ? (
         <Button variant="secondary" onClick={() => save(markAllDone(log))}>
           {planned ? 'Wszystko zgodnie z planem' : 'Wszystko jak ostatnio'}
         </Button>
       ) : null}
 
-      {log.exercises.map((logged, exerciseIndex) => {
-        const exercise = exercises.get(logged.exerciseId)
-        const name = exercise?.name ?? 'Nieznane ćwiczenie'
-        const timed = exercise?.measure === 'time'
-        const last = exerciseHistory(earlier, logged.exerciseId).at(-1)
-        const note = prefs?.get(logged.exerciseId)?.note
-        const reason = logged.prescription?.reason
-        const why = reason ? reasonText(reason, { timed }) : ''
-        const suggested = calibration(logged, exercise)
-        const traits = [
-          logged.tier ? TIER_LABELS[logged.tier] : undefined,
-          logged.tempo ? `tempo ${logged.tempo}` : undefined,
-          exercise?.unilateral ? 'na stronę' : undefined,
-          logged.targetRir !== undefined ? `cel: zapas ${logged.targetRir}` : undefined,
-        ].filter(Boolean)
-        return (
-          <section
-            key={`${logged.exerciseId}-${exerciseIndex}`}
-            aria-label={name}
-            className="rounded-2xl border border-border bg-surface p-4"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h2 className="text-base font-semibold [overflow-wrap:anywhere]">{name}</h2>
-                {traits.length > 0 ? (
-                  <p className="text-[13px] text-muted">{traits.join(' · ')}</p>
-                ) : null}
-                <p className="tabular text-[13px] text-muted">
-                  {last
-                    ? `Ostatnio (${formatDay(last.date)}): ${describeSets(last.sets)}`
-                    : 'Pierwszy raz: wpisz ciężar i powtórzenia'}
-                </p>
-                {why ? (
-                  explained === exerciseIndex ? (
-                    <p className="text-[13px] [overflow-wrap:anywhere]">{why}</p>
-                  ) : (
-                    <button
-                      type="button"
-                      aria-label={`Dlaczego: ${name}`}
-                      onClick={() => setExplained(exerciseIndex)}
-                      className="-my-1 min-h-10 text-[13px] text-accent"
-                    >
-                      Dlaczego?
-                    </button>
-                  )
-                ) : null}
-                {note ? (
-                  <p className="text-[13px] [overflow-wrap:anywhere]">Notatka: {note}</p>
-                ) : null}
-              </div>
-              <button
-                type="button"
-                aria-label={`Więcej: ${name}`}
-                onClick={() => setPanel({ kind: 'exercise', exercise: exerciseIndex })}
-                className="-mr-2 -mt-2 min-h-12 min-w-12 shrink-0 text-xl text-muted"
-              >
-                ⋯
-              </button>
-            </div>
-
-            <ol className="mt-3 flex flex-col gap-2">
-              {logged.sets.map((set, setIndex) => {
-                const amount = timed ? set.durationSec : set.reps
-                const open = () => setPanel({ kind: 'set', exercise: exerciseIndex, set: setIndex })
-                return (
-                  <li
-                    key={setIndex}
-                    className="grid grid-cols-[1.5rem_1fr_1fr_3.5rem] items-center gap-2"
-                  >
-                    <span className="tabular text-center text-[13px] text-muted">{setIndex + 1}</span>
-                    <button
-                      type="button"
-                      aria-label={`Seria ${setIndex + 1}: ciężar`}
-                      onClick={open}
-                      className={cellClass}
-                    >
-                      {set.weightKg === undefined ? (
-                        <span className="text-muted">— kg</span>
-                      ) : (
-                        formatKg(set.weightKg)
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Seria ${setIndex + 1}: ${timed ? 'czas' : 'powtórzenia'}`}
-                      onClick={open}
-                      className={cellClass}
-                    >
-                      {amount === undefined ? (
-                        <span className="text-muted">—</span>
-                      ) : timed ? (
-                        `${formatNumber(amount)} s`
-                      ) : (
-                        amount
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Seria ${setIndex + 1}: zrobiona`}
-                      aria-pressed={set.done}
-                      onClick={() => save(toggleSet(log, exerciseIndex, setIndex))}
-                      className={[
-                        'min-h-14 rounded-xl text-xl font-semibold',
-                        set.done
-                          ? 'bg-success text-accent-contrast'
-                          : 'border border-border bg-bg text-muted',
-                      ].join(' ')}
-                    >
-                      {set.done ? '✓' : '○'}
-                    </button>
-                  </li>
-                )
-              })}
-            </ol>
-
-            {suggested !== undefined ? (
-              <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-surface-2 px-3 py-2">
-                <p className="tabular text-[13px]">
-                  Na kolejne serie: {formatKg(suggested)}
-                </p>
+      <div className="flex flex-col gap-3">
+        {log.exercises.map((logged, exerciseIndex) => {
+          const exercise = exercises.get(logged.exerciseId)
+          const name = exercise?.name ?? 'Nieznane ćwiczenie'
+          const timed = exercise?.measure === 'time'
+          const last = exerciseHistory(earlier, logged.exerciseId).at(-1)
+          const note = prefs?.get(logged.exerciseId)?.note
+          const reason = logged.prescription?.reason
+          const why = reason ? reasonText(reason, { timed }) : ''
+          const suggested = calibration(logged, exercise)
+          const traits = [
+            logged.tier ? TIER_LABELS[logged.tier] : undefined,
+            logged.tempo ? `tempo ${logged.tempo}` : undefined,
+            exercise?.unilateral ? 'na stronę' : undefined,
+            logged.targetRir !== undefined ? `cel: zapas ${logged.targetRir}` : undefined,
+          ].filter(Boolean)
+          const allDone = logged.sets.length > 0 && logged.sets.every((set) => set.done)
+          return (
+            <section
+              key={`${logged.exerciseId}-${exerciseIndex}`}
+              aria-label={name}
+              className="rounded-2xl bg-surface p-4"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="text-body font-semibold [overflow-wrap:anywhere]">{name}</h2>
+                  {traits.length > 0 ? (
+                    <p className="text-caption text-muted">{traits.join(' · ')}</p>
+                  ) : null}
+                  <p className="tabular text-caption text-muted">
+                    {last
+                      ? `Ostatnio (${formatDay(last.date)}): ${describeSets(last.sets)}`
+                      : 'Pierwszy raz: wpisz ciężar i powtórzenia'}
+                  </p>
+                  {note ? (
+                    <p className="text-caption [overflow-wrap:anywhere]">Notatka: {note}</p>
+                  ) : null}
+                  {why ? (
+                    explained === exerciseIndex ? (
+                      <p className="mt-1 text-sub [overflow-wrap:anywhere]">{why}</p>
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label={`Dlaczego: ${name}`}
+                        onClick={() => setExplained(exerciseIndex)}
+                        className="-my-1 min-h-10 text-caption font-medium text-accent"
+                      >
+                        Dlaczego?
+                      </button>
+                    )
+                  ) : null}
+                </div>
                 <button
                   type="button"
-                  onClick={() => save(setRemainingWeight(log, exerciseIndex, suggested))}
-                  className="min-h-10 shrink-0 px-2 text-base font-semibold text-accent"
+                  aria-label={`Więcej: ${name}`}
+                  onClick={() => setPanel({ kind: 'exercise', exercise: exerciseIndex })}
+                  className="-mr-2 -mt-2 min-h-12 min-w-12 shrink-0 text-headline text-faint"
                 >
-                  Ustaw
+                  ⋯
                 </button>
               </div>
-            ) : null}
 
-            <div className="mt-2 flex gap-2">
-              <button
-                type="button"
-                onClick={() => save(addSet(log, exerciseIndex))}
-                className="min-h-12 flex-1 rounded-xl text-base text-accent"
+              <div
+                aria-hidden
+                className="mt-3 grid grid-cols-[1.25rem_1fr_1fr_3.5rem] gap-2 text-center text-caption text-faint"
               >
-                + seria
-              </button>
-              <button
-                type="button"
-                onClick={() => save(markExerciseDone(log, exerciseIndex))}
-                className="min-h-12 flex-1 rounded-xl text-base text-accent"
-              >
-                ✓ wszystkie serie
-              </button>
-            </div>
+                <span />
+                <span>ciężar</span>
+                <span>{timed ? 'czas' : 'powtórzenia'}</span>
+                <span />
+              </div>
+              <ol className="mt-1 flex flex-col gap-1.5">
+                {logged.sets.map((set, setIndex) => {
+                  const amount = timed ? set.durationSec : set.reps
+                  const open = () => setPanel({ kind: 'set', exercise: exerciseIndex, set: setIndex })
+                  const cell = [cellClass, set.done ? 'text-muted' : ''].join(' ')
+                  return (
+                    <li
+                      key={setIndex}
+                      className="grid grid-cols-[1.25rem_1fr_1fr_3.5rem] items-center gap-2"
+                    >
+                      <span className="tabular text-center text-caption text-faint">{setIndex + 1}</span>
+                      <button
+                        type="button"
+                        aria-label={`Seria ${setIndex + 1}: ciężar`}
+                        onClick={open}
+                        className={cell}
+                      >
+                        {set.weightKg === undefined ? (
+                          <span className="font-normal text-faint">— kg</span>
+                        ) : (
+                          <>
+                            {formatWeight(set.weightKg)}
+                            <span className="text-caption font-normal text-muted"> kg</span>
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Seria ${setIndex + 1}: ${timed ? 'czas' : 'powtórzenia'}`}
+                        onClick={open}
+                        className={cell}
+                      >
+                        {amount === undefined ? (
+                          <span className="font-normal text-faint">—</span>
+                        ) : timed ? (
+                          <>
+                            {formatNumber(amount)}
+                            <span className="text-caption font-normal text-muted"> s</span>
+                          </>
+                        ) : (
+                          amount
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Seria ${setIndex + 1}: zrobiona`}
+                        aria-pressed={set.done}
+                        onClick={() => save(toggleSet(log, exerciseIndex, setIndex))}
+                        className={[
+                          'flex min-h-13 items-center justify-center rounded-xl transition-colors',
+                          set.done ? 'bg-success text-accent-contrast' : 'bg-surface-2 text-faint',
+                        ].join(' ')}
+                      >
+                        {set.done ? (
+                          <CheckIcon size={24} />
+                        ) : (
+                          <span className="size-5 rounded-full border-2 border-current" />
+                        )}
+                      </button>
+                    </li>
+                  )
+                })}
+              </ol>
 
-            <div className="mt-2 flex items-center gap-3">
-              <span className="text-[13px] text-muted">Zapas</span>
-              <ChoiceChips
-                label={`Zapas: ${name}`}
-                choices={RIR_CHOICES}
-                value={logged.rir === undefined ? undefined : Math.min(logged.rir, 4)}
-                onChange={(rir) => save(setExerciseRir(log, exerciseIndex, rir))}
-              />
-            </div>
-          </section>
-        )
-      })}
+              {suggested !== undefined ? (
+                <div className="mt-2 flex items-center justify-between gap-3 rounded-xl bg-accent-soft px-3 py-1">
+                  <p className="tabular text-sub">Na kolejne serie: {formatKg(suggested)}</p>
+                  <button
+                    type="button"
+                    onClick={() => save(setRemainingWeight(log, exerciseIndex, suggested))}
+                    className="min-h-10 shrink-0 px-2 text-body font-semibold text-accent"
+                  >
+                    Ustaw
+                  </button>
+                </div>
+              ) : null}
 
-      <Button variant="secondary" onClick={() => setPanel({ kind: 'pick' })}>
-        Dodaj ćwiczenie
-      </Button>
-      <Button variant="secondary" onClick={() => setPanel({ kind: 'menu' })}>
-        Data i inne
-      </Button>
-      <Button onClick={() => setPanel({ kind: 'finish' })}>
-        {finished ? 'Zapisz zmiany' : 'Zakończ'}
-      </Button>
+              <div className="mt-1 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => save(addSet(log, exerciseIndex))}
+                  className="min-h-11 flex-1 rounded-xl text-sub text-muted"
+                >
+                  + seria
+                </button>
+                {allDone ? null : (
+                  <button
+                    type="button"
+                    onClick={() => save(markExerciseDone(log, exerciseIndex))}
+                    className="min-h-11 flex-1 rounded-xl text-sub font-semibold text-accent"
+                  >
+                    ✓ wszystkie serie
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-1 flex items-center gap-3 border-t border-border pt-3">
+                <span className="text-caption text-muted">Zapas</span>
+                <ChoiceChips
+                  label={`Zapas: ${name}`}
+                  choices={RIR_CHOICES}
+                  value={logged.rir === undefined ? undefined : Math.min(logged.rir, 4)}
+                  onChange={(rir) => save(setExerciseRir(log, exerciseIndex, rir))}
+                />
+              </div>
+            </section>
+          )
+        })}
+      </div>
+
+      <div className="flex gap-2">
+        <Button variant="secondary" className="flex-1" onClick={() => setPanel({ kind: 'pick' })}>
+          Dodaj ćwiczenie
+        </Button>
+        <Button variant="secondary" className="flex-1" onClick={() => setPanel({ kind: 'menu' })}>
+          Data i inne
+        </Button>
+      </div>
+
+      <div className="sticky bottom-0 z-10 -mx-4 -mt-3 bg-bg px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+        <Button className="w-full" onClick={() => setPanel({ kind: 'finish' })}>
+          {finished ? 'Zapisz zmiany' : 'Zakończ'}
+        </Button>
+      </div>
 
       {panel?.kind === 'set' && active?.sets[panel.set] ? (
         <SetSheet
@@ -403,7 +450,7 @@ export function SessionScreen() {
           </Button>
           <Link
             to={`/postepy/cwiczenie/${encodeURIComponent(active.exerciseId)}`}
-            className="flex min-h-12 items-center justify-center rounded-xl border border-border bg-surface-2 text-base font-semibold"
+            className="flex min-h-12 items-center justify-center rounded-xl bg-surface-2 text-body font-semibold"
           >
             Historia ćwiczenia
           </Link>
@@ -448,7 +495,7 @@ export function SessionScreen() {
 
       {panel?.kind === 'menu' ? (
         <Sheet title="Trening" onClose={close}>
-          <label className="flex flex-col gap-1 text-[13px] text-muted">
+          <label className="flex flex-col gap-1 text-caption text-muted">
             Data treningu
             <input
               type="date"
@@ -459,7 +506,7 @@ export function SessionScreen() {
                   save({ ...log, date: event.target.value })
                 }
               }}
-              className="min-h-12 rounded-xl border border-border bg-bg px-3 text-base text-text"
+              className="min-h-12 rounded-xl border border-border bg-bg px-3 text-body text-text"
             />
           </label>
           {confirmDelete ? (

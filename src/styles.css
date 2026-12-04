@@ -1,39 +1,45 @@
 @import 'tailwindcss';
 
 /*
- * Semantic colour tokens. Components use the Tailwind names below
- * (bg-surface, text-muted, …) and never raw colours, so both themes stay
- * consistent. Dark is the default.
+ * Semantic colour tokens (docs/04-ux-ui.md §6.3). Components use the Tailwind
+ * names below (bg-surface, text-muted, …) and never raw colours, so both
+ * themes stay consistent. Dark is the default.
+ *
+ * Three surfaces: the page, raised content (lists, cards) and controls
+ * (fields, secondary buttons). A level is shown by its fill alone.
+ * Three text levels: text, muted (at least 7:1) and faint (at least 4.5:1).
  */
 :root,
 [data-theme='dark'] {
   color-scheme: dark;
-  --bg: #0b0d10;
-  --surface: #15181d;
-  --surface-2: #1d2128;
-  --border: #2a2f38;
-  --text: #f2f4f7;
-  --muted: #9aa3af;
-  --accent: #818cf8;
-  --accent-contrast: #0b0d10;
-  --success: #34d399;
-  --warning: #fbbf24;
-  --danger: #f87171;
+  --bg: #0b0c0f;
+  --surface: #16181d;
+  --surface-2: #23262d;
+  --border: #2c3038;
+  --text: #f4f5f7;
+  --muted: #a4abb6;
+  --faint: #838a95;
+  --accent: #5b9dff;
+  --accent-contrast: #06101f;
+  --success: #3ddc97;
+  --warning: #f5b84a;
+  --danger: #ff6b6b;
 }
 
 [data-theme='light'] {
   color-scheme: light;
-  --bg: #f5f6f8;
+  --bg: #f2f3f6;
   --surface: #ffffff;
-  --surface-2: #eceef2;
-  --border: #d5d9e0;
-  --text: #111418;
-  --muted: #535c68;
-  --accent: #4f46e5;
+  --surface-2: #e7e9ee;
+  --border: #d3d7df;
+  --text: #0f1216;
+  --muted: #4c5562;
+  --faint: #646c79;
+  --accent: #1f5fe0;
   --accent-contrast: #ffffff;
-  --success: #047857;
-  --warning: #b45309;
-  --danger: #b91c1c;
+  --success: #0a7a52;
+  --warning: #9a5400;
+  --danger: #c0262d;
 }
 
 @theme inline {
@@ -43,11 +49,41 @@
   --color-border: var(--border);
   --color-text: var(--text);
   --color-muted: var(--muted);
+  --color-faint: var(--faint);
   --color-accent: var(--accent);
   --color-accent-contrast: var(--accent-contrast);
+  /* The accent as a quiet fill: the card of today's session, a chosen answer. */
+  --color-accent-soft: color-mix(in oklab, var(--accent) 16%, var(--surface));
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-danger: var(--danger);
+
+  /*
+   * Type roles (docs/04-ux-ui.md §6.2). Six sizes and nothing in between:
+   * text-hero, text-title (text-title-sm on detail screens), text-headline,
+   * text-body, text-sub, text-caption.
+   */
+  --text-hero: 2.5rem;
+  --text-hero--line-height: 1.05;
+  --text-hero--letter-spacing: -0.02em;
+  --text-hero--font-weight: 700;
+  --text-title: 1.875rem;
+  --text-title--line-height: 1.15;
+  --text-title--letter-spacing: -0.02em;
+  --text-title--font-weight: 700;
+  --text-title-sm: 1.5rem;
+  --text-title-sm--line-height: 1.2;
+  --text-title-sm--letter-spacing: -0.01em;
+  --text-title-sm--font-weight: 700;
+  --text-headline: 1.25rem;
+  --text-headline--line-height: 1.25;
+  --text-headline--font-weight: 600;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.4;
+  --text-sub: 0.9375rem;
+  --text-sub--line-height: 1.4;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.35;
 }
 
 html,

@@ -11,7 +11,7 @@ import {
   useWorkoutLogs,
   useWorkoutTemplates,
 } from '@/data'
-import type { Block, Day, Doc, Exercise, Settings, WorkoutTemplate } from '@/domain'
+import type { Block, Day, Doc, Exercise, Profile, Settings, WorkoutTemplate } from '@/domain'
 import {
   blockWeek,
   estimateSessionMinutes,
@@ -33,7 +33,10 @@ export type Plan = {
   templateList: Doc<WorkoutTemplate>[]
   templates: Map<string, Doc<WorkoutTemplate>>
   exercises: Map<string, Exercise>
-  level: 'beginner' | 'intermediate' | 'advanced'
+  profile: Profile
+  level: Profile['strengthLevel']
+  /** Nothing has been logged or set up yet: a new user. */
+  empty: boolean
   /** Sessions of a week of the running block, with their status. */
   sessions: (week: BlockWeek) => WeekSession[]
   /** What the engine would prescribe for a workout today, in the given week. */
@@ -84,7 +87,9 @@ export function usePlan(): Plan | undefined {
       templateList,
       templates: new Map(templateList.map((template) => [template.id, template])),
       exercises,
+      profile,
       level: profile.strengthLevel,
+      empty: templateList.length === 0 && logs.length === 0 && !block,
       sessions: (week) =>
         block ? weekSessions({ block: block.data, week, logs, decisions, today: day }) : [],
       preview: (template, week) =>

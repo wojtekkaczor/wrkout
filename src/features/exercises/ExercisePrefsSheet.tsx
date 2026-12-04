@@ -14,8 +14,8 @@ type ExercisePrefsSheetProps = {
 }
 
 const inputClass =
-  'tabular min-h-12 w-full rounded-xl border border-border bg-bg px-3 text-base text-text placeholder:text-muted'
-const labelClass = 'flex flex-col gap-1 text-[13px] text-muted'
+  'tabular min-h-12 w-full rounded-xl border border-border bg-bg px-3 text-body text-text placeholder:text-muted'
+const labelClass = 'flex flex-col gap-1 text-caption text-muted'
 
 function parseCount(text: string): number | undefined {
   const value = Number.parseInt(text, 10)
@@ -59,7 +59,7 @@ export function ExercisePrefsSheet({
           onChange={(event) => setNote(event.target.value)}
           rows={3}
           placeholder="np. siedzisko 4, uchwyt neutralny"
-          className="w-full rounded-xl border border-border bg-bg p-3 text-base text-text placeholder:text-muted"
+          className="w-full rounded-xl border border-border bg-bg p-3 text-body text-text placeholder:text-muted"
         />
       </label>
       <label className={labelClass}>

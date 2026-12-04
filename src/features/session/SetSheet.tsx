@@ -65,7 +65,7 @@ export function SetSheet({
         step={timed ? 5 : 1}
         onChange={setAmount}
       />
-      <label className="flex min-h-12 items-center gap-3 text-base">
+      <label className="flex min-h-12 items-center gap-3 text-body">
         <input
           type="checkbox"
           checked={carryWeight}

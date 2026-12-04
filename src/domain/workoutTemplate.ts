@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { rirSchema, tempoSchema, tierSchema } from './common'
+import { rirSchema, sessionFocusSchema, slotRoleSchema, tempoSchema, tierSchema } from './common'
 
 export const WORKOUT_TEMPLATE_SCHEMA_VERSION = 1
 
@@ -8,6 +8,8 @@ export const slotSchema = z
   .object({
     id: z.string().min(1),
     exerciseId: z.string().min(1),
+    /** What the slot is for; set by the plan generator, kept when the exercise is swapped. */
+    role: slotRoleSchema.optional(),
     tier: tierSchema.optional(),
     sets: z.number().int().min(1).max(10),
     /** Reps (or seconds for timed exercises); equal bounds mean a fixed target. */
@@ -28,9 +30,11 @@ export type Slot = z.infer<typeof slotSchema>
 export const workoutTemplateSchema = z.object({
   name: z.string().min(1).max(80),
   order: z.number().int().nonnegative(),
-  focus: z.enum(['upper', 'lower', 'full', 'push', 'pull', 'legs']).optional(),
+  focus: sessionFocusSchema.optional(),
   slots: z.array(slotSchema),
   archived: z.boolean().optional(),
+  /** `engine` for a session the plan generator built; absent for the user's own. */
+  source: z.enum(['engine', 'user', 'ai']).optional(),
 })
 
 export type WorkoutTemplate = z.infer<typeof workoutTemplateSchema>

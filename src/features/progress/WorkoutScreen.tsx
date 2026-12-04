@@ -57,7 +57,7 @@ export function WorkoutScreen() {
       {sessionRpe !== undefined || note ? (
         <Card title="Raport">
           {sessionRpe !== undefined ? (
-            <p className="text-base">Wysiłek: {formatNumber(sessionRpe)} / 10</p>
+            <p className="text-body">Wysiłek: {formatNumber(sessionRpe)} / 10</p>
           ) : null}
           {note ? <p className="text-muted">{note}</p> : null}
         </Card>
@@ -67,10 +67,10 @@ export function WorkoutScreen() {
           <ul className="flex flex-col gap-2">
             {records.map((record) => (
               <li key={record.exerciseId}>
-                <span className="block text-base font-semibold [overflow-wrap:anywhere]">
+                <span className="block text-body font-semibold [overflow-wrap:anywhere]">
                   {data.exercises.get(record.exerciseId)?.name ?? 'Ćwiczenie'}
                 </span>
-                <span className="tabular block text-base">{describeRecord(record)}</span>
+                <span className="tabular block text-body">{describeRecord(record)}</span>
               </li>
             ))}
           </ul>
@@ -93,13 +93,13 @@ export function WorkoutScreen() {
                   to={`/postepy/cwiczenie/${encodeURIComponent(logged.exerciseId)}`}
                   className="block py-2"
                 >
-                  <span className="block text-base font-semibold">
+                  <span className="block text-body font-semibold">
                     {exercise?.name ?? 'Nieznane ćwiczenie'}
                   </span>
-                  <span className="tabular block text-base">
+                  <span className="tabular block text-body">
                     {describeSets(logged.sets.filter((set) => set.done))}
                   </span>
-                  <span className="block text-[13px] text-muted">{details.join(' · ')}</span>
+                  <span className="block text-caption text-muted">{details.join(' · ')}</span>
                 </Link>
               </li>
             )
@@ -108,19 +108,19 @@ export function WorkoutScreen() {
       </Card>
       <Link
         to={`/trening/${encodeURIComponent(logId)}`}
-        className="flex min-h-12 items-center justify-center rounded-xl border border-border bg-surface-2 text-base font-semibold"
+        className="flex min-h-12 items-center justify-center rounded-xl bg-surface-2 text-body font-semibold"
       >
         Edytuj trening
       </Link>
       {confirmDelete ? (
         <Button
-          variant="secondary"
+          variant="danger"
           onClick={() => void deleteWorkout(logId).then(() => navigate('/postepy?widok=historia'))}
         >
           Tak, usuń trening
         </Button>
       ) : (
-        <Button variant="secondary" onClick={() => setConfirmDelete(true)}>
+        <Button variant="danger" onClick={() => setConfirmDelete(true)}>
           Usuń trening
         </Button>
       )}

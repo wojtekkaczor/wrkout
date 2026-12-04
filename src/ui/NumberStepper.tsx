@@ -38,11 +38,11 @@ export function NumberStepper({ label, value, step, unit, min = 0, onChange }: N
     onChange(next)
   }
 
-  const buttonClass = 'min-h-14 min-w-16 rounded-xl bg-surface-2 text-xl font-semibold'
+  const buttonClass = 'min-h-14 min-w-16 rounded-xl bg-surface-2 text-headline font-semibold'
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-[13px] text-muted">
+      <label htmlFor={id} className="text-caption text-muted">
         {label}
         {unit ? ` (${unit})` : ''}
       </label>
@@ -67,7 +67,7 @@ export function NumberStepper({ label, value, step, unit, min = 0, onChange }: N
             onChange(parsed === undefined ? undefined : Math.max(min, parsed))
           }}
           onBlur={() => setDraft(undefined)}
-          className="tabular min-h-14 min-w-0 flex-1 rounded-xl border border-border bg-bg text-center text-[28px] font-semibold"
+          className="tabular min-h-14 min-w-0 flex-1 rounded-xl border border-border bg-bg text-center text-title font-semibold"
         />
         <button
           type="button"

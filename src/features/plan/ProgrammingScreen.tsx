@@ -152,7 +152,7 @@ function ProgrammingForm({ plan }: { plan: Plan }) {
           value={draft.level}
           onChange={(level) => change({ level })}
         />
-        <p className="mt-2 text-[13px] text-muted">
+        <p className="mt-2 text-caption text-muted">
           Od stażu zależy, jak blisko granicy możliwości kończy się blok.
         </p>
       </Card>
@@ -171,10 +171,10 @@ function ProgrammingForm({ plan }: { plan: Plan }) {
                     type="button"
                     disabled={busy}
                     onClick={() => void addSet(set.id)}
-                    className="block min-h-14 w-full rounded-xl border border-border bg-surface-2 px-4 py-2 text-left disabled:opacity-50"
+                    className="block min-h-14 w-full rounded-xl bg-surface-2 px-4 py-2 text-left disabled:opacity-50"
                   >
-                    <span className="block text-base font-semibold">{set.name}</span>
-                    <span className="block text-[13px] text-muted">{set.description}</span>
+                    <span className="block text-body font-semibold">{set.name}</span>
+                    <span className="block text-caption text-muted">{set.description}</span>
                   </button>
                 </li>
               ))}
@@ -195,10 +195,10 @@ function ProgrammingForm({ plan }: { plan: Plan }) {
                     onClick={() => toggle(template.id)}
                     className="flex min-h-12 w-full items-center justify-between gap-3 text-left"
                   >
-                    <span className="text-base font-semibold">{template.data.name}</span>
+                    <span className="text-body font-semibold">{template.data.name}</span>
                     <span
                       className={[
-                        'shrink-0 rounded-full px-3 py-1 text-[13px]',
+                        'shrink-0 rounded-full px-3 py-1 text-caption',
                         included ? 'bg-accent text-accent-contrast' : 'bg-surface-2 text-muted',
                       ].join(' ')}
                     >
@@ -224,10 +224,10 @@ function ProgrammingForm({ plan }: { plan: Plan }) {
                               change({ days: new Map(draft.days).set(template.id, weekday) })
                             }
                             className={[
-                              'min-h-12 rounded-xl text-[13px]',
+                              'min-h-12 rounded-xl text-caption',
                               selected
                                 ? 'bg-accent font-semibold text-accent-contrast'
-                                : 'border border-border bg-surface-2',
+                                : 'bg-surface-2',
                             ].join(' ')}
                           >
                             {WEEKDAY_SHORT[weekday]}
@@ -251,7 +251,7 @@ function ProgrammingForm({ plan }: { plan: Plan }) {
           clearable={false}
           onChange={(workWeeks) => change({ workWeeks: workWeeks ?? draft.workWeeks })}
         />
-        <p className="mt-2 text-[13px] text-muted">
+        <p className="mt-2 text-caption text-muted">
           Tygodnie pracy, po nich jeden tydzień lżejszy. Z tygodnia na tydzień zapas powtórzeń
           maleje, a po bloku wraca.
         </p>
@@ -265,7 +265,7 @@ function ProgrammingForm({ plan }: { plan: Plan }) {
             value={start}
             onChange={(value) => change({ start: value })}
           />
-          <p className="mt-2 text-[13px] text-muted">
+          <p className="mt-2 text-caption text-muted">
             Pierwszy tydzień bloku zaczyna się {formatDayLong(startDate)}.
           </p>
         </Card>
@@ -282,10 +282,10 @@ function ProgrammingForm({ plan }: { plan: Plan }) {
               return (
                 <li key={session.templateId}>
                   <p className="mb-1 flex items-baseline justify-between gap-3">
-                    <span className="text-base font-semibold">
+                    <span className="text-body font-semibold">
                       {WEEKDAY_SHORT[session.day]} · {template.data.name}
                     </span>
-                    <span className="tabular shrink-0 text-[13px] text-muted">
+                    <span className="tabular shrink-0 text-caption text-muted">
                       ~{plan.minutes(template.data)} min
                     </span>
                   </p>
@@ -297,7 +297,7 @@ function ProgrammingForm({ plan }: { plan: Plan }) {
               )
             })}
           </ul>
-          <p className="mt-3 text-[13px] text-muted">
+          <p className="mt-3 text-caption text-muted">
             Liczby wynikają z Twoich ostatnich treningów. Ćwiczenia bez historii zaczynają od
             dobrania ciężaru. Wszystko możesz zmienić przy wpisywaniu.
           </p>
@@ -308,7 +308,7 @@ function ProgrammingForm({ plan }: { plan: Plan }) {
         {running ? 'Zapisz zmiany' : 'Zaczynamy'}
       </Button>
       {sessions.length === 0 && plan.templateList.length > 0 ? (
-        <p className="text-center text-[13px] text-muted">Wybierz co najmniej jeden trening.</p>
+        <p className="text-center text-caption text-muted">Wybierz co najmniej jeden trening.</p>
       ) : null}
 
       {running ? (
@@ -326,12 +326,12 @@ function ProgrammingForm({ plan }: { plan: Plan }) {
           </Button>
         )
       ) : (
-        <Link to="/plan" className="flex min-h-12 items-center justify-center text-base text-accent">
+        <Link to="/plan" className="flex min-h-12 items-center justify-center text-body text-accent">
           Nie teraz
         </Link>
       )}
       {running ? (
-        <p className="text-center text-[13px] text-muted">
+        <p className="text-center text-caption text-muted">
           Po wyłączeniu aplikacja wraca do dziennika. Treningi i historia zostają.
         </p>
       ) : null}

@@ -54,3 +54,41 @@ export function ProfileIcon() {
     </Icon>
   )
 }
+
+/** Marks a row that leads somewhere. */
+export function ChevronIcon() {
+  return (
+    <svg
+      viewBox="0 0 8 14"
+      width="8"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="shrink-0 text-faint"
+    >
+      <path d="M1 1l6 6-6 6" />
+    </svg>
+  )
+}
+
+export function CheckIcon({ size = 20 }: { size?: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  )
+}

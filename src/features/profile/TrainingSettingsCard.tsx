@@ -30,7 +30,7 @@ function IncrementField({
   const [draft, setDraft] = useState<string>()
 
   return (
-    <label className="flex flex-col gap-1 text-[13px] text-muted">
+    <label className="flex flex-col gap-1 text-caption text-muted">
       {label}
       <input
         inputMode="decimal"
@@ -45,7 +45,7 @@ function IncrementField({
           }
           setDraft(undefined)
         }}
-        className="tabular min-h-12 w-full rounded-xl border border-border bg-bg px-2 text-center text-base text-text"
+        className="tabular min-h-12 w-full rounded-xl border border-border bg-bg px-2 text-center text-body text-text"
       />
     </label>
   )
@@ -62,7 +62,7 @@ export function TrainingSettingsCard() {
     <Card title="Trening">
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <p className="text-[13px] text-muted">Początek tygodnia w raportach</p>
+          <p className="text-caption text-muted">Początek tygodnia w raportach</p>
           <Segmented
             label="Początek tygodnia"
             options={[...WEEK_STARTS]}
@@ -71,7 +71,7 @@ export function TrainingSettingsCard() {
           />
         </div>
         <div className="flex flex-col gap-2">
-          <p className="text-[13px] text-muted">
+          <p className="text-caption text-muted">
             Skok ciężaru w kilogramach: o tyle zmieniają ciężar przyciski − i +
           </p>
           <div className="grid grid-cols-4 gap-2">

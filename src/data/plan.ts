@@ -3,6 +3,7 @@ import {
   blockId,
   defaultProfile,
   plannedSessionId,
+  uuidv7,
   type Block,
   type Day,
   type Doc,
@@ -11,6 +12,7 @@ import {
   type Level,
   type PlannedSession,
   type Profile,
+  type Slot,
   type WorkoutLog,
   type WorkoutTemplate,
 } from '@/domain'
@@ -21,7 +23,10 @@ import {
   nextBlock,
   prescribeSession,
   startOfWeek,
+  type GeneratedPlan,
+  type PlanAnswers,
 } from '@/engine'
+import { ensureCatalogExercises } from './catalog'
 import { repos } from './repos'
 import { loadSettings, updateSettings } from './settings'
 
@@ -81,6 +86,83 @@ export async function savePlan(options: PlanOptions, day: Day): Promise<void> {
     status: 'active',
     sessions: options.sessions,
     source: 'user',
+  })
+}
+
+/**
+ * Puts a plan built from the starting interview to work: its sessions join
+ * "Moje treningi", the answers become the profile and a new block starts.
+ * Sessions an earlier generated plan left behind are archived; the user's own
+ * workouts and the whole history stay as they are.
+ */
+export async function adoptGeneratedPlan(
+  input: { answers: PlanAnswers; plan: GeneratedPlan; startNextWeek?: boolean },
+  day: Day,
+  now: number = Date.now(),
+): Promise<void> {
+  const { answers, plan } = input
+  if (plan.sessions.length === 0) {
+    throw new Error('A plan needs at least one session')
+  }
+  await ensureCatalogExercises(
+    plan.sessions.flatMap((session) => session.slots.map((slot) => slot.exerciseId)),
+  )
+
+  const existing = await repos.workoutTemplates.list()
+  for (const template of existing) {
+    if (template.data.source === 'engine' && !template.data.archived) {
+      await repos.workoutTemplates.put(template.id, { ...template.data, archived: true })
+    }
+  }
+  let order = existing.reduce((highest, doc) => Math.max(highest, doc.data.order + 1), 0)
+  const sessions: Block['sessions'] = []
+  for (const [sessionIndex, session] of plan.sessions.entries()) {
+    const id = uuidv7(now + sessionIndex)
+    const slots: Slot[] = session.slots.map((slot, slotIndex) => ({
+      ...slot,
+      id: uuidv7(now + sessionIndex * 100 + slotIndex),
+    }))
+    await repos.workoutTemplates.put(id, {
+      name: session.name,
+      order,
+      focus: session.focus,
+      slots,
+      source: 'engine',
+    })
+    sessions.push({ templateId: id, day: session.day })
+    order += 1
+  }
+
+  await repos.profile.put(PROFILE_ID, {
+    ...(await loadProfile()),
+    strengthLevel: answers.level,
+    goal: answers.goal,
+    priorityMuscles: answers.priority,
+    equipment: answers.equipment,
+    maxSessionMin: answers.sessionMinutes,
+    runsPerWeek: answers.runsPerWeek,
+  })
+
+  const settings = await loadSettings()
+  const thisWeek = startOfWeek(day, settings.weekStart)
+  const startDate = input.startNextWeek ? addDays(thisWeek, 7) : thisWeek
+  const id = blockId(startDate)
+  const blocks = await repos.blocks.list()
+  for (const block of blocks) {
+    if (block.data.status === 'active' && block.id !== id) {
+      await repos.blocks.put(block.id, { ...block.data, status: 'done' })
+    }
+  }
+  const index =
+    blocks.find((block) => block.id === id)?.data.index ??
+    blocks.reduce((highest, block) => Math.max(highest, block.data.index), 0) + 1
+  await repos.blocks.put(id, {
+    index,
+    startDate,
+    workWeeks: settings.blockWorkWeeks,
+    status: 'active',
+    sessions,
+    source: 'engine',
   })
 }
 

@@ -27,4 +27,6 @@ Platforma docelowa: iPhone, PWA z ekranu głównego. Aplikacja jest planerem i d
 
 Kolejność budowy: najpierw dziennik treningów i raporty postępów (M1, tryb dziennika), potem automatyczne programowanie (M2 siła, M3 bieganie i hybryda). Programowanie jest wymaganiem obowiązkowym, tylko późniejszym.
 
+Wygląd: każdy ekran trzyma się systemu wizualnego z `docs/04-ux-ui.md` §6 (jeden element dominujący, role typograficzne, listy grupowane zamiast stosu kart, jedna akcja główna).
+
 Prostota ma pierwszeństwo: seria zgodna z planem to jedno dotknięcie, aplikacja działa offline, nic nie blokuje treningu. Nowa funkcja, która dodaje ekran lub decyzję przy każdym treningu, wymaga uzasadnienia (zob. `docs/01-wizja-i-wymagania-biznesowe.md` §7).

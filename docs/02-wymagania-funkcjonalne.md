@@ -14,15 +14,16 @@ Pojęcia (blok, slot, recepta, RIR, VDOT) wyjaśnia [słownik w README](README.m
 
 | ID | Wymaganie | Prio | KM |
 |---|---|---|---|
-| FR-ONB-1 | Kreator pierwszego uruchomienia w maksymalnie 6 krokach: cele, dostępność, siła, bieganie, sprzęt, podsumowanie planu | M | M2 |
+| FR-ONB-1 | Wywiad startowy: jedno pytanie na ekran, najwyżej 7 pytań (cel, staż, dni, czas, sprzęt, partie priorytetowe, bieganie), z rozsądną odpowiedzią zaznaczoną z góry; na końcu gotowy plan | M | M2 |
 | FR-ONB-2 | Cele: priorytet siła ↔ bieganie (suwak), priorytetowe partie mięśniowe (0–3), cel biegowy (ogólna forma / dystans docelowy z opcjonalną datą i czasem) | M | M2–M3 |
 | FR-ONB-3 | Dostępność: dni tygodnia, w które można trenować, liczba treningów siłowych i biegowych na tydzień, maksymalny czas jednostki, zgoda na dwa treningi jednego dnia | M | M2–M3 |
 | FR-ONB-4 | Poziom siłowy: staż (początkujący / średnio zaawansowany / zaawansowany). Ciężary startowe nie są wymagane; ustala je kalibracja w pierwszych treningach | M | M2 |
 | FR-ONB-5 | Poziom biegowy: niedawny wynik (dystans + czas) albo opis „biegam swobodnie X km w Y min” albo „zaczynam”; obecny tygodniowy kilometraż | M | M3 |
-| FR-ONB-6 | Sprzęt: pełna siłownia / zestaw własny (lista typów sprzętu); skok obciążenia dla sztangi, hantli i maszyn | M | M1–M2 |
+| FR-ONB-6 | Sprzęt: siłownia albo trening w domu (hantle i ławka, drążek, sama masa ciała); skok obciążenia dla sztangi, hantli i maszyn | M | M1–M2 |
 | FR-ONB-7 | Ograniczenia: wykluczone ćwiczenia i obszary ciała z dolegliwościami | S | M3 |
-| FR-ONB-8 | Na końcu kreatora użytkownik widzi gotowy tydzień i może go zaakceptować albo poprawić | M | M2 |
-| FR-ONB-10 | Start bez kreatora: wybór gotowego zestawu treningów (szablon podziału) albo ułożenie własnych; pełny kreator pojawia się razem z programowaniem | M | M1 |
+| FR-ONB-8 | Na końcu wywiadu użytkownik widzi gotowy plan (podział, tydzień, sesje z ćwiczeniami, uzasadnienie) i może go przyjąć albo zmienić odpowiedzi; po przyjęciu wszystko da się edytować ręcznie | M | M2 |
+| FR-ONB-10 | Start bez wywiadu: własne treningi (ułożone ręcznie, z gotowego zestawu albo z kopii danych); programowanie może je potem przejąć | M | M1 |
+| FR-ONB-11 | Pierwsze uruchomienie: ekran „Dziś” zaprasza do zbudowania planu jedną akcją; użytkownik z własnymi treningami dostaje propozycję włączenia programowania | M | M2 |
 | FR-ONB-9 | Każdą odpowiedź z kreatora można zmienić później w Profilu; zmiana celu lub dostępności uruchamia propozycję nowego układu planu | M | M3 |
 
 ## 2. Plan treningowy (PLAN)

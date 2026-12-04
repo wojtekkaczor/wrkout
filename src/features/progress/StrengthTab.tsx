@@ -74,18 +74,18 @@ export function StrengthTab({ data }: { data: ProgressData }) {
                     className="flex min-h-14 items-center justify-between gap-3 py-2"
                   >
                     <span className="min-w-0">
-                      <span className="block text-base [overflow-wrap:anywhere]">{name}</span>
-                      <span className="block text-[13px] text-muted">
+                      <span className="block text-body [overflow-wrap:anywhere]">{name}</span>
+                      <span className="block text-caption text-muted">
                         {summary.history.length} × · ostatnio {last ? formatDay(last.date) : '–'}
                       </span>
                     </span>
                     <span className="shrink-0 text-right">
                       {summary.metric && summary.latest !== undefined ? (
-                        <span className="tabular block text-base font-semibold">
+                        <span className="tabular block text-body font-semibold">
                           {formatMetric(summary.metric, summary.latest)}
                         </span>
                       ) : null}
-                      {change ? <span className="block text-[13px] text-muted">{change}</span> : null}
+                      {change ? <span className="block text-caption text-muted">{change}</span> : null}
                     </span>
                   </Link>
                 </li>
@@ -94,7 +94,7 @@ export function StrengthTab({ data }: { data: ProgressData }) {
           </ul>
         </Card>
       ))}
-      <p className="text-[13px] text-muted">
+      <p className="text-caption text-muted">
         Dla ćwiczeń z ciężarem pokazany jest szacowany maks na jedno powtórzenie (e1RM), liczony z
         faktycznie wykonanych serii.
       </p>

@@ -17,7 +17,7 @@ const LOADS: { value: Exercise['load']; label: string }[] = [
 ]
 
 const inputClass =
-  'min-h-12 w-full rounded-xl border border-border bg-bg px-3 text-base placeholder:text-muted'
+  'min-h-12 w-full rounded-xl border border-border bg-bg px-3 text-body placeholder:text-muted'
 
 /** Choose an exercise from the list, or add a new one (FR-EDIT-8). */
 export function ExercisePicker({ title, onPick, onClose }: ExercisePickerProps) {
@@ -58,8 +58,8 @@ export function ExercisePicker({ title, onPick, onClose }: ExercisePickerProps) 
               onClick={() => onPick(doc.id)}
               className="block min-h-12 w-full py-2 text-left"
             >
-              <span className="block text-base [overflow-wrap:anywhere]">{doc.data.name}</span>
-              <span className="block text-[13px] text-muted">
+              <span className="block text-body [overflow-wrap:anywhere]">{doc.data.name}</span>
+              <span className="block text-caption text-muted">
                 {[TIER_LABELS[doc.data.tier], doc.data.primary ? MUSCLE_LABELS[doc.data.primary] : undefined]
                   .filter(Boolean)
                   .join(' · ')}
@@ -104,7 +104,7 @@ function NewExerciseForm({
 
   return (
     <>
-      <label className="flex flex-col gap-1 text-[13px] text-muted">
+      <label className="flex flex-col gap-1 text-caption text-muted">
         Nazwa
         <input
           value={name}
@@ -128,7 +128,7 @@ function NewExerciseForm({
         onChange={setMeasure}
       />
       <Segmented label="Obciążenie" options={LOADS} value={load} onChange={setLoad} />
-      <label className="flex flex-col gap-1 text-[13px] text-muted">
+      <label className="flex flex-col gap-1 text-caption text-muted">
         Główna partia (do raportu serii)
         <select
           value={primary}
@@ -143,7 +143,7 @@ function NewExerciseForm({
           ))}
         </select>
       </label>
-      <label className="flex min-h-12 items-center gap-3 text-base">
+      <label className="flex min-h-12 items-center gap-3 text-body">
         <input
           type="checkbox"
           checked={unilateral}

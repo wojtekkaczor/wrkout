@@ -22,8 +22,8 @@ export function TabBar({ items }: { items: TabItem[] }) {
               end={item.to === '/'}
               className={({ isActive }) =>
                 [
-                  'flex min-h-14 flex-col items-center justify-center gap-0.5 text-[13px]',
-                  isActive ? 'font-semibold text-accent' : 'text-muted',
+                  'flex min-h-14 flex-col items-center justify-center gap-0.5 text-caption font-medium',
+                  isActive ? 'text-accent' : 'text-faint',
                 ].join(' ')
               }
             >

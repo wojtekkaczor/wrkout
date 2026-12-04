@@ -21,6 +21,15 @@ export {
   type WeekSession,
 } from './plan/block'
 export {
+  generatePlan,
+  isAvailable,
+  type GeneratedPlan,
+  type GeneratedSession,
+  type GeneratedSlot,
+  type PlanAnswers,
+  type SplitKey,
+} from './plan/generate'
+export {
   estimateSessionMinutes,
   incrementFor,
   isFixedWork,
